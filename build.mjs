@@ -13,3 +13,6 @@ for (const file of ['robots.txt','sitemap.xml','BingSiteAuth.xml','knowledge.mjs
 writeFileSync('dist/index.html',optimize(addGuides(html)).replace('</body>', '<script type="module" src="/chat.mjs"></script>\n</body>'));
 copyFileSync('BingSiteAuth.xml','dist/BingSiteAuth');
 appendFileSync('dist/_headers','/BingSiteAuth\n  Content-Type: application/xml; charset=utf-8\n');
+const extraProof = '82a4a8a37a3c4d50a71db0fee6d653e5';
+for (const suffix of ['', '.txt']) copyFileSync(extraProof+'.txt','dist/'+extraProof+suffix);
+appendFileSync('dist/_headers','/'+extraProof+'\n  Content-Type: text/plain; charset=utf-8\n');
