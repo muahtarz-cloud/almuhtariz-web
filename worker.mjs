@@ -5,6 +5,11 @@ export default {
   async fetch(request,env) {
     const url = new URL(request.url);
     // Serve the exact verification path without static HTML redirects.
+    if (url.pathname === '/yandex_1e11fb30e36715b5.html' && ['GET','HEAD'].includes(request.method)) {
+      return new Response(request.method === 'HEAD' ? null : '<html>\n    <head>\n        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">\n    </head>\n    <body>Verification: 1e11fb30e36715b5</body>\n</html>\n', {
+        headers: {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}
+      });
+    }
     if (['/google0c04127a38415585.html','/googlecd8bd081510e69b9.html'].includes(url.pathname) && ['GET','HEAD'].includes(request.method)) {
       return new Response(request.method === 'HEAD' ? null : 'google-site-verification: '+url.pathname.slice(1), {
         headers: {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}
