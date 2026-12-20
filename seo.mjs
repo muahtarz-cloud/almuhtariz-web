@@ -83,5 +83,8 @@ export function addGuides(html){
   }
   const directory=`<section id="product-guides"><div class="wrap"><h2>أدلة استخدام المحترز Pro</h2><div class="guide-links">${pages.map(p=>link(p.slug)).join('')}</div></div></section>`;
   if(!html.includes('</main>')||!html.includes('</head>'))throw Error('Missing guide insertion points');
-  return html.replace('</head>','<style>'+css+'</style></head>').replace('</main>',directory+'\n</main>');
+  const website={'@context':'https://schema.org','@type':'WebSite',url:base+'/',
+    name:'المحترز Pro',alternateName:'Almuhtariz Pro',inLanguage:'ar-SA'};
+  const identity='<script type="application/ld+json">'+JSON.stringify(website)+'</script>';
+  return html.replace('</head>',identity+'<style>'+css+'</style></head>').replace('</main>',directory+'\n</main>');
 }
