@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://muahtarz-cloud.github.io/almuhtariz-web/sitemap.xml
