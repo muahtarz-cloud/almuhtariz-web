@@ -2,7 +2,11 @@ import {optimize} from './optimize.mjs';
 import {addGuides} from './seo.mjs';
 import { appendFileSync, readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 
-const html = readFileSync('index.html','utf8');
+const source = readFileSync('index.html','utf8');
+// Keep the Bing ownership tag in the initial HTML after verification.
+const bing = readFileSync('BingSiteAuth.xml','utf8').match(/<user>([A-Fa-f0-9]{32})<\/user>/)?.[1];
+if (!bing || !source.includes('<head>') || source.includes('msvalidate.01')) throw Error('Check Bing site verification');
+const html = source.replace('<head>', '<head>\n<meta name="msvalidate.01" content="'+bing+'" />');
 if (!html.includes('id="support"') || !html.includes('id="download"') || !html.includes('</body>')) throw Error('Missing support or download section');
 mkdirSync('dist',{recursive:true});
 for (const file of ['robots.txt','sitemap.xml','BingSiteAuth.xml','knowledge.mjs','guides.mjs','chat.mjs']) copyFileSync(file,'dist/'+file);
