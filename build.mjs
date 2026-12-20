@@ -10,7 +10,7 @@ if (!bing || !source.includes('<head>') || source.includes('msvalidate.01')) thr
 const html = source.replace('<head>', '<head>\n<meta name="google-site-verification" content="Z5mxN34tNZaCpf75dHngQIHsqNKZoMKiU-6I3j7P3rA" />\n<meta name="msvalidate.01" content="'+bing+'" />');
 if (!html.includes('id="support"') || !html.includes('id="download"') || !html.includes('</body>')) throw Error('Missing support or download section');
 mkdirSync('dist',{recursive:true});
-for (const file of ['robots.txt','sitemap.xml','BingSiteAuth.xml','knowledge.mjs','guides.mjs','chat.mjs']) copyFileSync(file,'dist/'+file);
+for (const file of ['robots.txt','sitemap.xml','BingSiteAuth.xml','yandex_1e11fb30e36715b5.html','knowledge.mjs','guides.mjs','chat.mjs']) copyFileSync(file,'dist/'+file);
 writeFileSync('dist/index.html',withPublisher(optimize(addGuides(html))).replace('</body>', '<script type="module" src="/chat.mjs"></script>\n</body>'));
 copyFileSync('BingSiteAuth.xml','dist/BingSiteAuth');
 appendFileSync('dist/_headers','/BingSiteAuth\n  Content-Type: application/xml; charset=utf-8\n');
