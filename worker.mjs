@@ -4,6 +4,12 @@ const reply=(topic,status=200,source='fallback')=>Response.json({topic,source},{
 export default {
   async fetch(request,env) {
     const url = new URL(request.url);
+    // Serve the exact verification path without static HTML redirects.
+    if (url.pathname === '/google3cb9367989448771.html' && ['GET','HEAD'].includes(request.method)) {
+      return new Response(request.method === 'HEAD' ? null : "google-site-verification: google3cb9367989448771.html", {
+        headers: {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}
+      });
+    }
     if (url.pathname !== '/api/support') return new Response('Not found',{status:404});
     if (request.method !== 'POST') return reply('human',405);
     if (request.headers.get('Origin') !== url.origin) return reply('human',403);
