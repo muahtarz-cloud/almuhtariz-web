@@ -1,4 +1,5 @@
-import {answers,classify} from './knowledge.mjs';
+import {answers} from './knowledge.mjs';
+import {guides,resolveQuestion} from './guides.mjs';
 
 const host=document.createElement('div');
 const root=host.attachShadow({mode:'open'});
@@ -20,10 +21,18 @@ form{border-top:1px solid #234139;margin-top:4px}input{background:#08110f;min-wi
 @media(max-width:520px){#ask{font-size:13px;padding:8px 12px}input{font-size:16px}section{width:calc(100vw - 20px);left:10px;bottom:10px;height:min(550px,calc(100dvh - 20px))}}
 @media(max-height:440px){nav{display:none}header,form{padding:6px}}
 @media print{:host{display:none}}
+select{width:100%;background:#142a25;color:#f0c56b;font:inherit;border:1px solid #356357;border-radius:10px;padding:5px 9px;min-height:39px}
+select:focus-visible{outline:2px solid #f0c56b}
+.library{padding:8px 12px 0}
+p.guide{white-space:pre-line}
+p.guide strong{display:block}
+p.guide button{display:flex;margin-top:7px;width:100%;color:#93e9d5}
+@media(max-height:440px){.library{padding-top:2px}select{min-height:32px;padding:2px}}
 </style>
 <button id="ask" aria-haspopup="dialog" aria-expanded="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H10l-7 4V6a3 3 0 0 1 2-3Z"/><path d="M7 9h11M7 13h7"/></svg>اسأل المحترز</button>
 <section hidden role="dialog" aria-label="وكيل المحترز">
-<header><strong>وكيل المحترز<small>مساعد آلي للأسئلة العامة</small></strong><button id="clear">مسح</button><button id="close" aria-label="إغلاق">×</button></header>
+<header><strong>وكيل المحترز<small>مساعد آلي للدعم والتدريب</small></strong><button id="clear">مسح</button><button id="close" aria-label="إغلاق">×</button></header>
+<div class="library"><select aria-label="دليل الاستخدام"><option value="">دليل الاستخدام · اختر موضوعًا</option></select></div>
 <div id="log" role="log" aria-live="polite"></div>
 <nav aria-label="أسئلة سريعة"></nav>
 <form><input aria-label="اكتب سؤالك" placeholder="اكتب سؤالك هنا" maxlength="240" autocomplete="off" required><button id="send">إرسال</button></form>
@@ -68,21 +77,64 @@ function bubble(text,mine=false,link=false){
   log.append(p);
   while(log.childElementCount>24)log.firstChild.remove();
   log.scrollTop=log.scrollHeight;
+  return p;
+}
+const library=el('select');
+const byId=new Map(guides.map(g=>[g.id,g]));
+for(const name of new Set(guides.map(g=>g.group))){
+  const group=document.createElement('optgroup');
+  group.label=name;
+  for(const g of guides.filter(g=>g.group===name))group.append(new Option(g.title,g.id));
+  library.append(group);
+}
+function displayGuide(id){
+  const item=byId.get(id);
+  if(!item)return;
+  pending?.abort();
+  pending=null;
+  const p=bubble(item.answer);
+  p.className='guide';
+  const title=document.createElement('strong');
+  title.textContent=item.title;
+  const role=document.createElement('small');
+  role.textContent='دليل المحترز · '+item.role;
+  p.prepend(title);
+  p.append(role);
+  log.scrollTop=p.offsetHeight>log.clientHeight?p.offsetTop-log.offsetTop:log.scrollHeight;
+}
+library.onchange=()=>{
+  displayGuide(library.value);
+  library.value='';
+};
+function clarify(prompt,choices){
+  const p=bubble(prompt);
+  p.className='guide';
+  for(const id of choices){
+    const button=document.createElement('button');
+    button.textContent=byId.get(id).title;
+    button.onclick=()=>displayGuide(id);
+    p.append(button);
+  }
+  log.scrollTop=log.scrollHeight;
 }
 function reset(){
   pending?.abort();
   pending=null;
   log.replaceChildren();
   input.value='';
-  bubble(answers.welcome+' اسأل دون كتابة بيانات شخصية أو مالية.');
+  bubble(answers.welcome+' اسأل مثلًا «كيف أسجل مرتجعًا؟» أو اختر موضوعًا من الدليل. تجنّب البيانات الشخصية والمالية.');
 }
 el('#clear').onclick=()=>{reset();input.focus()};
 reset();
 async function ask(text){
-  if(!text || pending)return;
+  if(!text)return;
+  pending?.abort();
+  pending=null;
   input.value='';
-  const match=classify(text);
+  const match=resolveQuestion(text);
   if(match.topic!=='private')bubble(text,true);
+  if(match.guide)return displayGuide(match.guide);
+  if(match.choices)return clarify(match.prompt,match.choices);
   let topic=match.topic;
   if(!topic){
     const controller=pending=new AbortController();
