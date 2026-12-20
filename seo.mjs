@@ -1,0 +1,87 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {pages} from './topics.mjs';
+
+const base='https://almuhtariz-web.muahtarz.workers.dev';
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const save=(name,data)=>writeFileSync('dist/'+name,data);
+const bySlug=new Map(pages.map(p=>[p.slug,p]));
+const link=slug=>`<a href="/${slug}">${esc(bySlug.get(slug).label)}</a>`;
+const css=`
+.guide-links{display:flex;flex-wrap:wrap;gap:10px}
+.guide-links a{display:inline-block;padding:9px 17px;border:1px solid #365d50;background:#10211d;border-radius:12px;color:#f4efe4;text-decoration:none}
+.guide-links a:hover,.guide-links a:focus-visible{border-color:#f0c56b;color:#f0c56b}
+#product-guides{border-top:1px solid #234139;padding-block:46px}
+#product-guides h2{font-size:1.5rem;color:#f0c56b;margin:0 0 18px}
+`;
+const articleCSS=`
+*{box-sizing:border-box}body{margin:0;color:#f4efe4;background:#08110f;font:1.1rem/1.95 system-ui,Tahoma,sans-serif}
+a{color:#f0c56b;text-underline-offset:5px}a:focus-visible{outline:3px solid #f0c56b;outline-offset:4px}
+.wrap{width:min(1140px,91%);margin:auto}header{border-bottom:1px solid #234139}
+header .wrap,.brand,.actions{display:flex;align-items:center;gap:14px}header .wrap{justify-content:space-between;padding:14px 0}
+.brand{color:#f4efe4;font-weight:800;text-decoration:none;font-size:1.25rem;gap:9px}.brand b,.eyebrow{color:#f0c56b}
+.cta{display:inline-block;border-radius:10px;background:#f0c56b;color:#241a05;padding:8px 18px;text-decoration:none;font-weight:750}
+.hero{background:radial-gradient(ellipse at 20% 40%,#12473988,transparent 57%);border-bottom:1px solid #234139}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,5vw,64px);align-items:center;padding-block:clamp(32px,6vw,78px)}
+.grid>*{min-width:0}h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(1.8rem,3vw,2.75rem);line-height:1.55;margin:14px 0}
+p,figcaption{color:#c6d8d1}figure img{width:100%;display:block;border-radius:12px;border:1px solid #366758;box-shadow:0 20px 55px #0004}
+figcaption{font-size:.88rem;text-align:center;margin-top:12px}.eyebrow{font-weight:650;font-size:.95rem}
+h2{font-size:1.45rem;line-height:1.6;margin-bottom:18px}h3{font-size:1.16rem}
+.content{grid-template-columns:1.35fr 1fr;align-items:start}ol{list-style:none;padding:0;counter-reset:n;margin:0}
+li{position:relative;padding-inline-start:52px;counter-increment:n}li+li{margin-top:24px}
+li:before{content:counter(n);position:absolute;inset-inline-start:0;top:3px;width:34px;text-align:center;line-height:34px;color:#72e0c6;background:#123a30;border-radius:50%;font-weight:800}
+aside{background:#10211d;border:1px solid #315347;border-radius:18px;padding:clamp(20px,3vw,34px)}
+aside h2{color:#f0c56b}aside h3{margin:22px 0 12px;border-top:1px solid #315347;padding-top:18px}
+#download{border-top:1px solid #234139;padding:32px 0 100px}.actions{flex-wrap:wrap;gap:22px}
+@media(max-width:810px){.grid{grid-template-columns:1fr}.brand{font-size:1rem}.brand img{width:34px;height:34px}body{font-size:1rem}.cta{font-size:.95rem;padding:8px 12px}}
+`;
+function render(p){
+  const url=base+'/'+p.slug;
+  const title=p.slug==='pricing'?p.title:p.title+' | المحترز Pro';
+  const data={'@context':'https://schema.org','@type':'WebPage',url,name:p.title,description:p.intro,inLanguage:'ar-SA',
+    image:url+'.webp',isPartOf:{'@type':'WebSite',name:'المحترز Pro',url:base+'/'}};
+  return `<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${esc(p.intro)}">
+<link rel="canonical" href="${url}"><link rel="icon" href="/guide-logo.png">
+<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}">
+<meta property="og:url" content="${url}"><meta property="og:description" content="${esc(p.intro)}">
+<meta property="og:image" content="${url}.webp">
+<script type="application/ld+json">${JSON.stringify(data).replaceAll('<','\\u003c')}</script>
+<link rel="stylesheet" href="/product-guides.css"></head><body>
+<header><div class="wrap"><a class="brand" href="/"><img src="/guide-logo.png" width="44" height="44" alt=""><span>المحترز <b>Pro</b></span></a><a href="/#download" class="cta">تنزيل البرنامج</a></div></header>
+<main><article><div class="hero"><div class="wrap grid">
+<div><a class="eyebrow" href="/#product-guides">أدلة المحترز</a> · ${esc(p.label)}
+<h1>${esc(p.title)}</h1><p>${esc(p.intro)}</p></div>
+<figure><a href="/${p.slug}.webp"><img src="/${p.slug}.webp" alt="${esc(p.image)} في المحترز Pro"></a><figcaption>اضغط على الصورة لعرض الشاشة بالحجم الكامل</figcaption></figure>
+</div></div>
+<div class="wrap grid content"><section><h2>${p.slug==='pricing'?'اختيار الاشتراك':'خطوات العمل في المحترز'}</h2><ol>
+${p.steps.map(([h,t])=>`<li><h3>${esc(h)}</h3><p>${esc(t)}</p></li>`).join('\n')}</ol></section>
+<aside><h2>${esc(p.example[0])}</h2><p>${esc(p.example[1])}</p>
+<h3>أدلة ذات صلة</h3><nav class="guide-links" aria-label="أدلة ذات صلة">${p.related.map(link).join('')}</nav></aside>
+</div></article></main>
+<footer class="wrap" id="download"><h2>جرّب المحترز على ويندوز</h2><div class="actions"><a class="cta" href="/#download">الانتقال إلى التنزيل</a><a href="/#support">الدعم الفني</a><a href="/">الرئيسية</a></div></footer>
+<script type="module" src="/chat.mjs"></script></body></html>`;
+}
+
+export function addGuides(html){
+  const urls=[base+'/',...pages.map(p=>base+'/'+p.slug)];
+  const sitemap=readFileSync('sitemap.xml','utf8');
+  const listed=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+  if(bySlug.size!==pages.length || listed.length!==urls.length || !urls.every(url=>listed.includes(url)))throw Error('Sitemap mismatch');
+  const images=[...html.matchAll(/<img [^>]*src="data:image\/(png|webp);base64,([^"]+)"[^>]*alt="([^"]+)"[^>]*>/g)];
+  function image(prefix,file,type){
+    const match=images.find(m=>m[3].startsWith(prefix)&&m[1]===type);
+    if(!match)throw Error('Missing product image: '+prefix);
+    save(file,Buffer.from(match[2],'base64'));
+  }
+  image('شعار المحترز الرسمي','guide-logo.png','png');
+  save('product-guides.css',css+articleCSS);
+  for(const p of pages){
+    if(!/^[a-z-]+$/.test(p.slug))throw Error('Invalid slug');
+    image(p.image,p.slug+'.webp','webp');
+    save(p.slug+'.html',render(p));
+  }
+  const directory=`<section id="product-guides"><div class="wrap"><h2>أدلة استخدام المحترز Pro</h2><div class="guide-links">${pages.map(p=>link(p.slug)).join('')}</div></div></section>`;
+  if(!html.includes('</main>')||!html.includes('</head>'))throw Error('Missing guide insertion points');
+  return html.replace('</head>','<style>'+css+'</style></head>').replace('</main>',directory+'\n</main>');
+}

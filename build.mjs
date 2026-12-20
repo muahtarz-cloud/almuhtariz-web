@@ -1,7 +1,8 @@
+import {addGuides} from './seo.mjs';
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 
 const html = readFileSync('index.html','utf8');
 if (!html.includes('id="support"') || !html.includes('id="download"') || !html.includes('</body>')) throw Error('Missing support or download section');
 mkdirSync('dist',{recursive:true});
 for (const file of ['robots.txt','sitemap.xml','knowledge.mjs','guides.mjs','chat.mjs']) copyFileSync(file,'dist/'+file);
-writeFileSync('dist/index.html',html.replace('</body>', '<script type="module" src="/chat.mjs"></script>\n</body>'));
+writeFileSync('dist/index.html',addGuides(html).replace('</body>', '<script type="module" src="/chat.mjs"></script>\n</body>'));
