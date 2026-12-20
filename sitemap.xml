@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://almuhtariz-web.muahtarz.workers.dev/</loc></url>
-  <url><loc>https://almuhtariz-web.muahtarz.workers.dev/accounting</loc></url>
-  <url><loc>https://almuhtariz-web.muahtarz.workers.dev/einvoice</loc></url>
-  <url><loc>https://almuhtariz-web.muahtarz.workers.dev/zatca</loc></url>
-  <url><loc>https://almuhtariz-web.muahtarz.workers.dev/pos</loc></url>
-  <url><loc>https://almuhtariz-web.muahtarz.workers.dev/inventory</loc></url>
-  <url><loc>https://almuhtariz-web.muahtarz.workers.dev/ai-accountant</loc></url>
-  <url><loc>https://almuhtariz-web.muahtarz.workers.dev/pricing</loc></url>
+  <url><loc>https://almuhtariz-web.muahtarz.workers.dev/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://almuhtariz-web.muahtarz.workers.dev/accounting</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://almuhtariz-web.muahtarz.workers.dev/einvoice</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://almuhtariz-web.muahtarz.workers.dev/zatca</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://almuhtariz-web.muahtarz.workers.dev/pos</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://almuhtariz-web.muahtarz.workers.dev/inventory</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://almuhtariz-web.muahtarz.workers.dev/ai-accountant</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://almuhtariz-web.muahtarz.workers.dev/pricing</loc><lastmod>2026-12-20</lastmod></url>
 </urlset>
