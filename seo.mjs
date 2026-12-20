@@ -34,7 +34,52 @@ aside h2{color:#f0c56b}aside h3{margin:22px 0 12px;border-top:1px solid #315347;
 #download{border-top:1px solid #234139;padding:32px 0 100px}.actions{flex-wrap:wrap;gap:22px}
 @media(max-width:810px){.grid{grid-template-columns:1fr}.brand{font-size:1rem}.brand img{width:34px;height:34px}body{font-size:1rem}.cta{font-size:.95rem;padding:8px 12px}}
 `;
+const tips={
+  "accounting": [
+    "لماذا يختلف رصيد اليوم عن كشف الشهر؟",
+    "إذا كان رصيد العميل ١٢٠٠ ريال في نهاية مايو وسدّد ٣٠٠ ريال في أول يونيو، فسيبقى كشف مايو عند ١٢٠٠ ريال. مدّد فترة الكشف إلى يوم السداد وابحث عن سند القبض. إذا لم توجد حركات أخرى، يفترض أن يصبح الرصيد ٩٠٠ ريال.",
+    "einvoice",
+    "شاشة القيود المحاسبية"
+  ],
+  "einvoice": [
+    "كيف أكتشف خطأ وحدة البيع قبل الإصدار؟",
+    "طلب العميل علبتين في كل منهما ١٢ قطعة. إذا كان السعر في المسودة للقطعة، قارن الإجمالي بسعر ٢٤ قطعة. وإذا كان السعر للعلبة، فتحقق من اختيار علبتين فقط. راجع الخصم والإجمالي مع طلب العميل قبل إصدار الفاتورة.",
+    "inventory",
+    "بيانات الشركة والعنوان الوطني"
+  ],
+  "zatca": [
+    "هل المشكلة في الاتصال أم في فاتورة واحدة؟",
+    "حدّد آخر فاتورة نجح إرسالها من الجهاز نفسه. إذا تعثر مستند واحد، راجع رسالته وبياناته أولًا. إذا تكررت المشكلة مع عدة مستندات، سجّل وقت أول تعثر وحالة الاتصال. عند طلب المساعدة، أخفِ بيانات العملاء وأي رمز تحقق من نص الخطأ.",
+    "einvoice",
+    "إعداد الربط مع منصة فاتورة"
+  ],
+  "pos": [
+    "ماذا لو ظهر عجز نقدي يساوي دفعة بالبطاقة؟",
+    "إذا نقص الصندوق ٨٠ ريالًا وزاد إجمالي جهاز الشبكة بالمبلغ نفسه، قارن وقت العملية ورقم الإيصال بطريقة الدفع المسجّلة. تأكد من أن تقرير الشبكة يغطي الوردية نفسها، خصوصًا عندما تمتد بعد منتصف الليل.",
+    "accounting",
+    "ورديات الكاشير ونقاط البيع"
+  ],
+  "inventory": [
+    "متى أعيد عدّ الصنف؟",
+    "إذا أحصيت ٤٠ قطعة ثم بعت ثلاثًا قبل استخراج تقرير الرصيد، فقد يعرض التقرير ٣٧ قطعة. قارن توقيت العد بوقت آخر حركة بيع أو استلام. أعد عدّ الصنف في الموقع نفسه إذا بقي الفرق بعد مطابقة الحركات.",
+    "pos",
+    "الأصناف والخدمات والمخزون"
+  ],
+  "ai-accountant": [
+    "كيف أصوغ سؤالًا يمكنني التحقق من إجابته؟",
+    "جرّب أن تسأل «ما الأصناف التي انخفضت مبيعاتها في الأسبوع الثاني مقارنة بالأول من الشهر نفسه؟». اختر صنفًا من الإجابة وقارن كميته وقيمة مبيعاته في الفترتين. افصل أثر المرتجعات والخصومات قبل استنتاج أن الطلب تراجع.",
+    "inventory",
+    "واجهة المحاسب الذكي"
+  ],
+  "pricing": [
+    "كيف أقيّم البرنامج خلال الشهر المجاني؟",
+    "اختر يوم عمل نموذجيًا وجرّبه ببيانات تجريبية. ابدأ بصنف تعرف كميته، وسجّل بيعًا ثم راجع الرصيد وإجمالي المبيعات. قارن الوقت الذي احتجته لإعداد التقرير بطريقتك المعتادة وحدّد ما يحتاجه فريقك من تدريب.",
+    "pos",
+    "اللوحة الرئيسية لبرنامج المحترز"
+  ]
+};
 function render(p){
+  const [question,answer,next,alt]=tips[p.slug];
   const url=base+'/'+p.slug;
   const title=p.slug==='pricing'?p.title:p.title+' | المحترز Pro';
   const data={'@context':'https://schema.org','@type':'WebPage',url,name:p.title,description:p.intro,inLanguage:'ar-SA',
@@ -52,18 +97,29 @@ function render(p){
 <main><article><div class="hero"><div class="wrap grid">
 <div><a class="eyebrow" href="/#product-guides">أدلة المحترز</a> · ${esc(p.label)}
 <h1>${esc(p.title)}</h1><p>${esc(p.intro)}</p></div>
-<figure><a href="/${p.slug}.webp"><img src="/${p.slug}.webp" alt="${esc(p.image)} في المحترز Pro"></a><figcaption>اضغط على الصورة لعرض الشاشة بالحجم الكامل</figcaption></figure>
+<figure><a href="/${p.slug}.webp"><img src="/${p.slug}.webp" alt="${esc(alt)} في المحترز Pro"></a><figcaption>اضغط على الصورة لعرض الشاشة بالحجم الكامل</figcaption></figure>
 </div></div>
 <div class="wrap grid content"><section><h2>${p.slug==='pricing'?'اختيار الاشتراك':'خطوات العمل في المحترز'}</h2><ol>
-${p.steps.map(([h,t])=>`<li><h3>${esc(h)}</h3><p>${esc(t)}</p></li>`).join('\n')}</ol></section>
+${p.steps.map(([h,t])=>`<li><h3>${esc(h)}</h3><p>${esc(t)}</p></li>`).join('\n')}</ol>
+<h2 style="margin-top:2rem">${esc(question)}</h2><p>${esc(answer)}</p>
+<p>للمتابعة، راجع دليل ${link(next)}.</p></section>
 <aside><h2>${esc(p.example[0])}</h2><p>${esc(p.example[1])}</p>
-<h3>أدلة ذات صلة</h3><nav class="guide-links" aria-label="أدلة ذات صلة">${p.related.map(link).join('')}</nav></aside>
+<h3>أدلة ذات صلة</h3><nav class="guide-links" aria-label="أدلة ذات صلة">${p.related.filter(slug=>slug!==next).map(link).join('')}</nav></aside>
 </div></article></main>
 <footer class="wrap" id="download"><h2>جرّب المحترز على ويندوز</h2><div class="actions"><a class="cta" href="/#download">الانتقال إلى التنزيل</a><a href="/#support">الدعم الفني</a><a href="/">الرئيسية</a></div></footer>
 <script type="module" src="/chat.mjs"></script></body></html>`;
 }
 
 export function addGuides(html){
+  const title='المحترز Pro | برنامج محاسبة وفوترة إلكترونية سعودي';
+  const description='برنامج محاسبة عربي للمنشآت السعودية يدعم الفوترة الإلكترونية ونقاط البيع وإدارة المخزون والمحاسب الذكي. جرّب المحترز Pro مجانًا لمدة شهر.';
+  html=html.replace(/<meta name="keywords"[^>]*>/,'')
+    .replace(/<title>.*?<\/title>/,'<title>'+title+'</title>')
+    .replace(/(<meta (?:property|name)="(?:og:|twitter:)?(title|description)" content=")[^"]*"/g,
+      (_,start,key)=>start+(key==='title'?title:description)+'"')
+    .replace(/<div class="hero-brand">(.*?)<\/div>\s*<h1>.*?<\/h1>/,
+      '<h1><span class="hero-brand">$1</span> برنامج محاسبة <span class="g">وفوترة إلكترونية</span> للمنشآت السعودية</h1>');
+  if(html.includes('name="keywords"')||!html.includes('<h1><span class="hero-brand">'))throw Error('Unexpected homepage markup');
   const urls=[base+'/',...pages.map(p=>base+'/'+p.slug)];
   const sitemap=readFileSync('sitemap.xml','utf8');
   const listed=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);

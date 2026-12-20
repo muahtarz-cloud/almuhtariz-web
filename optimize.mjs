@@ -49,6 +49,22 @@ export function optimize(html){
     .replace("+' / 23)'","+' / '+SHOTS.length+')'")
     .replace('<img id="lb-img"','<img loading="lazy" id="lb-img"');
   if(html.includes('assets/gallery/')||html.includes('data:image/'))throw Error('Stale image reference');
+  // Keep the original immutable URLs available to cached pages.
+  const labels=[
+    ['شعار المحترز','almuhtariz-logo'],['اللوحة الرئيسية','accounting-dashboard'],
+    ['شاشة إدارة الأصناف','inventory-items'],['شاشة المحاسب الذكي والمساعد','ai-assistant'],
+    ['شاشة إدارة المشتريات','purchases-suppliers'],['شاشة بيانات الشركة','company-address'],
+    ['شاشة ورديات','pos-shifts'],['شاشة القيود','journal-entries'],
+    ['شاشة المركز المالي','financial-position'],['شاشة المحاسب الذكي في','ai-accountant'],
+    ['شاشة الفوترة الإلكترونية','einvoice-setup'],['شاشة اللوحة الرئيسية','application-home']
+  ];
+  for(const [prefix,label] of labels){
+    const src=images.find(m=>m[2].startsWith(prefix))?.[1];
+    if(!src?.startsWith(base+'/media/'))throw Error('Missing image '+label);
+    const named=src.replace('/media/','/media/'+label+'-');
+    writeFileSync('dist'+named.slice(base.length),readFileSync('dist'+src.slice(base.length)));
+    html=html.replaceAll(src,named);
+  }
   const key=readFileSync('indexnow.txt','utf8').trim();
   if(!/^[a-f0-9]{32}$/.test(key))throw Error('Invalid public IndexNow verification file');
   writeFileSync('dist/'+key+'.txt',key);
