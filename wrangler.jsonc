@@ -1,0 +1,22 @@
+{
+  "name": "almuhtariz-web",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist"
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "ratelimits": [
+    {
+      "name": "AI_LIMIT",
+      "namespace_id": "81343",
+      "simple": {
+        "limit": 6,
+        "period": 60
+      }
+    }
+  ]
+}

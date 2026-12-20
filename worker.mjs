@@ -1,0 +1,28 @@
+import {terms} from './knowledge.mjs';
+const topics = ['price','trial','points','refund','download','renew','device','expiry','authority','ai','urgent','human'];
+const reply=(topic,status=200,source='fallback')=>Response.json({topic,source},{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+export default {
+  async fetch(request,env) {
+    const url = new URL(request.url);
+    if (url.pathname !== '/api/support') return new Response('Not found',{status:404});
+    if (request.method !== 'POST') return reply('human',405);
+    if (request.headers.get('Origin') !== url.origin) return reply('human',403);
+    if (request.headers.get('Content-Type') !== 'application/json') return reply('human',415);
+    const length=Number(request.headers.get('Content-Length'));
+    if (!length || length > 128) return reply('human',413);
+    const ids=await request.json().catch(()=>null);
+    if (!Array.isArray(ids) || !ids.length || ids.length > 10 || !ids.every(i=>Number.isInteger(i) && i>=0 && i<terms.length)) return reply('human',400);
+    try {
+      const key=request.headers.get('CF-Connecting-IP') || 'unknown';
+      if (!(await env.AI_LIMIT.limit({key})).success) return reply('human',429);
+      const result=await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fp8-fast',{
+        messages:[
+          {role:'system',content:'Classify Arabic accounting app support keywords. Return one label alone. price=subscription cost, trial=free period, points=number of included stores or terminals, refund=money back, download=install on Windows, renew=extend subscription, device=transfer license, expiry=access after expiration, authority=ZATCA connection, ai=smart assistant, urgent=stuck sale, human=unclear or other.'},
+          {role:'user',content:ids.map(i=>terms[i]).join(' ')}
+        ],max_tokens:8,temperature:0
+      });
+      const topic=result.response.trim().toLowerCase();
+      return reply(topics.includes(topic)?topic:'human',200,'ai');
+    } catch { return reply('human'); }
+  }
+};
