@@ -9,6 +9,6 @@
 
 ## الموقع الرسمي
 
-[المحترز Pro](https://almuhtariz-web.muahtarz.workers.dev/) · [تحميل البرنامج](https://almuhtariz-web.muahtarz.workers.dev/#download) · [أدلة الاستخدام](https://almuhtariz-web.muahtarz.workers.dev/#product-guides)
+[المحترز Pro](https://muhtariz.pro/) · [تحميل البرنامج](https://muhtariz.pro/download) · [أدلة الاستخدام](https://muhtariz.pro/#product-guides)
 
 ينشئ أمر node build.mjs صفحات الموقع وملفات الصور في dist للنشر على Cloudflare. حدّث lastmod في sitemap.xml للصفحات التي تغيّر محتواها فعليًا فقط. يحتوي indexnow.txt على معرّف إثبات علني للموقع. احتفظ به وبمساري إثبات Google.
