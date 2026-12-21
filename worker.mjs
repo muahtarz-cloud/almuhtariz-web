@@ -1,3 +1,4 @@
+import {origin, legacyHost, installer, publicPaths} from './site-config.mjs';
 import {terms} from './knowledge.mjs';
 const topics = ['price','trial','points','refund','download','renew','device','expiry','authority','ai','urgent','human'];
 const reply=(topic,status=200,source='fallback')=>Response.json({topic,source},{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
@@ -15,7 +16,20 @@ export default {
         headers: {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}
       });
     }
-    if (url.pathname !== '/api/support') return new Response('Not found',{status:404});
+    // Only public GET/HEAD marketing paths migrate. Keep proofs, cached assets and support API intact.
+    if (['GET','HEAD'].includes(request.method)) {
+      const path = ['/index.html','/index'].includes(url.pathname) ? '/' : url.pathname.replace(/\/$/, '').replace(/\.html$/, '') || '/';
+      if (publicPaths.has(path) && url.hostname === legacyHost) {
+        return Response.redirect(origin + path + url.search, 301);
+      }
+      if (url.hostname === new URL(origin).hostname && publicPaths.has(path) && url.pathname !== path) {
+        return Response.redirect(origin + path + url.search, 301);
+      }
+      if (path === '/download' && publicPaths.has(path)) {
+        return new Response(null, {status:302, headers:{Location:installer,'Cache-Control':'no-store','X-Robots-Tag':'noindex'}});
+      }
+    }
+    if (url.pathname !== '/api/support') return env.ASSETS.fetch(request);
     if (request.method !== 'POST') return reply('human',405);
     if (request.headers.get('Origin') !== url.origin) return reply('human',403);
     if (request.headers.get('Content-Type') !== 'application/json') return reply('human',415);

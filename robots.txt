@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://almuhtariz-web.muahtarz.workers.dev/sitemap.xml
+Sitemap: https://muhtariz.pro/sitemap.xml

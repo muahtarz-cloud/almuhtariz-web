@@ -4,7 +4,38 @@
   "compatibility_date": "2026-01-01",
   "workers_dev": true,
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/",
+      "/index.html",
+      "/index",
+      "/sitemap.xml",
+      "/accounting",
+      "/accounting/",
+      "/accounting.html",
+      "/einvoice",
+      "/einvoice/",
+      "/einvoice.html",
+      "/zatca",
+      "/zatca/",
+      "/zatca.html",
+      "/pos",
+      "/pos/",
+      "/pos.html",
+      "/inventory",
+      "/inventory/",
+      "/inventory.html",
+      "/ai-accountant",
+      "/ai-accountant/",
+      "/ai-accountant.html",
+      "/pricing",
+      "/pricing/",
+      "/pricing.html",
+      "/download",
+      "/download/",
+      "/download.html"
+    ]
   },
   "ai": {
     "binding": "AI"
@@ -17,6 +48,12 @@
         "limit": 6,
         "period": 60
       }
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "muhtariz.pro",
+      "custom_domain": true
     }
   ]
 }
