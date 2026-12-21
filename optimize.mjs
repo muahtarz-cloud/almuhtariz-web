@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 
-const base='https://almuhtariz-web.muahtarz.workers.dev';
+import {origin as base} from './site-config.mjs';
 const hash=b=>createHash('sha256').update(b).digest('hex').slice(0,20);
 
 // Only offer screens whose original images are actually available in this checkout.
