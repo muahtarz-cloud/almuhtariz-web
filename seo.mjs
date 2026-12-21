@@ -7,6 +7,7 @@ const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&g
 const save=(name,data)=>writeFileSync('dist/'+name,data);
 const bySlug=new Map(pages.map(p=>[p.slug,p]));
 const link=slug=>`<a href="/${slug}">${esc(bySlug.get(slug).label)}</a>`;
+const publicEmail=(name)=>`<a class="public-email" href="mailto:${name}@muhtariz.pro"><bdi>${name}@muhtariz.pro</bdi></a>`;
 const css=`
 .guide-links{display:flex;flex-wrap:wrap;gap:10px}
 .guide-links a{display:inline-block;padding:9px 17px;border:1px solid #365d50;background:#10211d;border-radius:12px;color:#f4efe4;text-decoration:none}
@@ -14,6 +15,8 @@ const css=`
 #product-guides{border-top:1px solid #234139;padding-block:46px}
 #product-guides h2{font-size:1.5rem;color:#f0c56b;margin:0 0 18px}
 #product-guides p{max-width:65ch;margin-bottom:18px}
+.public-email{color:#f0c56b;text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere}
+.contact-line{margin-top:12px;line-height:1.8}
 .guide-context{display:block;margin-top:12px;color:var(--gold2,#f0c56b);font-weight:650;text-decoration:underline;text-underline-offset:4px}
 @media(min-width:961px) and (max-width:1200px){.nav nav{gap:.65rem}.nav nav a{font-size:.9rem}}
 `;
@@ -146,7 +149,7 @@ ${p.steps.map(([h,t])=>`<li><h3>${esc(h)}</h3><p>${esc(t)}</p></li>`).join('\n')
 </div>
 ${practicalSection(p.slug)}
 </article></main>
-<footer class="wrap" id="download"><h2>جرّب المحترز على ويندوز</h2><div class="actions"><a class="cta" href="/#download">الانتقال إلى التنزيل</a><a href="/#support">الدعم الفني</a><a href="/">الرئيسية</a></div><p class="publisher-note">دليل استخدام المحترز Pro من <a href="/#about">شركة المحترز للمقاولات العامة</a>.</p></footer>
+<footer class="wrap" id="download"><h2>جرّب المحترز على ويندوز</h2><div class="actions"><a class="cta" href="/#download">الانتقال إلى التنزيل</a><a href="/#support">الدعم الفني</a><a href="/">الرئيسية</a></div><p class="contact-line">الدعم الفني: ${publicEmail('support')}</p>${p.slug==='pricing'?'<p class="contact-line">الخدمات والمبيعات: '+publicEmail('services')+'</p>':''}<p class="publisher-note">دليل استخدام المحترز Pro من <a href="/#about">شركة المحترز للمقاولات العامة</a>.</p></footer>
 <script type="module" src="/chat.mjs"></script></body></html>`;
 }
 
@@ -193,6 +196,17 @@ export function addGuides(html){
   }
   if(!html.includes('<section id="tour">')||html.split(menuLink).length!==3)throw Error('Unexpected navigation markup');
   if(!html.includes('</main>')||!html.includes('</head>'))throw Error('Missing guide insertion points');
+  // Add only the verified public contact aliases, keeping support workflows intact.
+  function appendContact(heading, contact){
+    const pattern=new RegExp('(<h3>'+heading+'</h3>\\s*<p>[\\s\\S]*?</p>)(</article>)');
+    if(!pattern.test(html))throw Error('Missing contact card: '+heading);
+    html=html.replace(pattern,(_,start,end)=>start+contact+end);
+  }
+  appendContact('الدعم الفني على مدار الساعة',`<p class="contact-line">البريد الإلكتروني للدعم الفني: ${publicEmail('support')}</p>`);
+  appendContact('الشركة المنتجة',`<p class="contact-line">الخدمات والمبيعات: ${publicEmail('services')}</p>`);
+  const priceCTA='<a class="btn btn-green btn-xl" href="#download">جرّب مجانًا لمدة 30 يومًا</a>';
+  if(html.split(priceCTA).length!==2)throw Error('Missing pricing contact insertion point');
+  html=html.replace(priceCTA,priceCTA+`<a class="btn btn-ghost btn-xl" href="mailto:services@muhtariz.pro">استفسارات الخدمات والمبيعات</a>`);
   const website={'@context':'https://schema.org','@type':'WebSite',url:base+'/',
     name:'المحترز Pro',alternateName:'Almuhtariz Pro',inLanguage:'ar-SA'};
   const identity='<script type="application/ld+json">'+JSON.stringify(website)+'</script>';
