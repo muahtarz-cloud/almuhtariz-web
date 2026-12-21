@@ -2,7 +2,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {pages} from './topics.mjs';
 import {guides} from './guides.mjs';
 
-const base='https://almuhtariz-web.muahtarz.workers.dev';
+import {origin as base} from './site-config.mjs';
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const save=(name,data)=>writeFileSync('dist/'+name,data);
 const bySlug=new Map(pages.map(p=>[p.slug,p]));
@@ -131,7 +131,7 @@ function render(p){
 <meta property="og:image" content="${url}.webp">
 <script type="application/ld+json">${JSON.stringify(data).replaceAll('<','\\u003c')}</script>
 <link rel="stylesheet" href="/product-guides.css"></head><body>
-<header><div class="wrap"><a class="brand" href="/"><img src="/guide-logo.png" width="44" height="44" alt=""><span>المحترز <b>Pro</b></span></a><a href="/#download" class="cta">تنزيل البرنامج</a></div></header>
+<header><div class="wrap"><a class="brand" href="/"><img src="/guide-logo.png" width="44" height="44" alt="شعار المحترز"><span>المحترز <b>Pro</b></span></a><a href="/#download" class="cta">تنزيل البرنامج</a></div></header>
 <main><article><div class="hero"><div class="wrap grid">
 <div><a class="eyebrow" href="/#product-guides">أدلة المحترز</a> · ${esc(p.label)}
 <h1>${esc(p.title)}</h1><p>${esc(p.intro)}</p></div>
