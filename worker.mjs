@@ -1,4 +1,4 @@
-import {origin, legacyHost, installer, publicPaths} from './site-config.mjs';
+import {origin, legacyHost, installer, publicPaths, downloadsEnabled, downloadNotice} from './site-config.mjs';
 import {terms} from './knowledge.mjs';
 const topics = ['price','trial','points','refund','download','renew','device','expiry','authority','ai','urgent','human'];
 const reply=(topic,status=200,source='fallback')=>Response.json({topic,source},{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
@@ -26,6 +26,10 @@ export default {
         return Response.redirect(origin + path + url.search, 301);
       }
       if (path === '/download' && publicPaths.has(path)) {
+        if (!downloadsEnabled) {
+          const page = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>حالة التنزيل | المحترز Pro</title><style>body{font-family:system-ui,sans-serif;background:#10211d;color:#f4efe4;margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box}main{max-width:38rem;border:1px solid #365d50;padding:2rem;border-radius:16px;text-align:center}h1{color:#f0c56b;font-size:1.6rem}p{line-height:1.9}a{color:#f0c56b;display:inline-block;padding:.5rem}</style></head><body><main><h1>المحترز Pro</h1><p>${downloadNotice}</p><a href="${origin}/">العودة إلى الموقع</a><a href="${origin}/#support">التواصل مع الدعم</a></main></body></html>`;
+          return new Response(request.method === 'HEAD' ? null : page, {status:200, headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex','X-Content-Type-Options':'nosniff'}});
+        }
         return new Response(null, {status:302, headers:{Location:installer,'Cache-Control':'no-store','X-Robots-Tag':'noindex'}});
       }
     }
