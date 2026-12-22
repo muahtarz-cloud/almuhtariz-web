@@ -1,4 +1,5 @@
 // Use visible answers, the download button and the canonical URL from this build.
+import {downloadsEnabled} from './site-config.mjs';
 export function withPublisher(html) {
   const text = value => value.replace(/<[^>]+>/g,'').replaceAll('&amp;','&').replace(/\s+/g,' ').trim();
   const section = id => html.match(new RegExp('<section id="'+id+'"[^>]*>(.*?)</section>','s'))[1];
@@ -28,9 +29,10 @@ export function withPublisher(html) {
     if (org.name!==name || find('SoftwareApplication').publisher.name!==name) throw Error('Publisher mismatch');
     Object.assign(org,{'@id':url+'#publisher',url:url+'#about'});
     Object.assign(find('SoftwareApplication'),{
-      '@id':url+'#software', url, downloadUrl,
+      '@id':url+'#software', url, ...(downloadsEnabled ? {downloadUrl} : {}),
       publisher:{'@type':'Organization','@id':org['@id'],name}
     });
+    if (!downloadsEnabled) delete find('SoftwareApplication').downloadUrl;
     find('FAQPage').mainEntity=questions;
     return '<script type="application/ld+json">'+JSON.stringify(data).replaceAll('<','\\u003c')+'</script>';
   });
