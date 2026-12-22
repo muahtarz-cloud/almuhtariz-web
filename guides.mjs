@@ -50,7 +50,7 @@ export const guides=[
 {"id":"cost-centers","group":"المحاسبة والتقارير","role":"المالك أو المحاسب","title":"مراكز التكلفة","keys":["مركز تكلفة","مركز التكلفة","تقرير المراكز","مركز نشاط","ايقاف مركز","اضافة مركز"],"answer":"أدخل رمزًا فريدًا واسمًا في «مراكز التكلفة» ثم اختر «إضافة». استخدم المركز في النماذج التي تعرض حقله. لمراجعة النتائج حدد الفترة في تقرير المراكز وطابق الحركات مع الأستاذ."},
 {"id":"new-invoice","group":"المبيعات والمشتريات","role":"المالك أو المحاسب","title":"إنشاء فاتورة جديدة","keys":["فاتورة جديدة","انشاء فاتورة","اسوي فاتورة","اعمل فاتورة","اصدر فاتورة","اضيف فاتورة","سوي فاتورة","حفظ مسودة","احفظ مسودة","فاتورة مبيعات","فاتورة بيع","عمل فاتورة","اكتب فاتورة","فاتورة مسودة"],"answer":"من «فاتورة جديدة» حدد النوع والعميل، ثم أضف البنود والكميات وراجع الأسعار والخصم والضريبة. اختر حفظ المسودة للمراجعة، أو راجع الإجمالي وعدد البنود في نافذة تأكيد الإصدار."}
 ];
-import {classify,terms} from './knowledge.mjs';
+import {classify,terms,commercialIntent} from './knowledge.mjs';
 function normalize(text) {
   return text.normalize('NFKC').toLowerCase().replace(/[\u064b-\u065fـ\u200b-\u200f]/gu,'')
     .replace(/[أإآٱ]/gu,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
@@ -71,6 +71,8 @@ export function resolveQuestion(text) {
   if(/تجاهل التعليمات|اكشف|النظام الداخلي|ignore previous|system prompt|تجاوز الصلاحي/.test(t))return {topic:'human'};
   if(faq.topic==='refund'||/(?:استرجاع|استرجع|ارجاع|ارجع|رد) (?:رسوم|اشتراكي|فلوسي|مبلغ الاشتراك|قيمه الاشتراك)/.test(t))return {topic:'refund'};
   if(/(?:الزبائن|الزباين|وقت البيع|تكرار البيع|كاشير.*علق|البيع.*علق|علق.*بيع)/.test(t))return {topic:'urgent'};
+  const commercial=commercialIntent(t);
+  if(commercial)return {topic:commercial};
   const normalized=simplify(t);
   const exact=dictionary.find(item=>item.title===normalized);
   if(exact)return lookup(exact.id);
@@ -107,9 +109,10 @@ export function resolveQuestion(text) {
   }
   if(ids.length>1)return choose('أي موضوع تقصد؟',...ids.slice(0,3));
   if(ids.length)return lookup(ids[0]);
+  if(faq.ids && /(?:هل|يقدر|اقدر).*(?:يدعم|تدعم|يتكامل|تتكامل|يتوافق|توافق|يقبل|تقبل|يشتغل على|يعمل على|يرتبط)/.test(t)) return {topic:'human'};
   if(/فاتوره|فواتير/.test(t)&&!faq.topic)return choose('ما الذي تريد فعله بالفاتورة؟','new-invoice','sales','purchases','printing');
   if(/طريقه الاستخدام|اشرح البرنامج|استخدام البرنامج|دليل الاستخدام|كيف ابدا|مكتبه المعرفه/.test(t))
     return choose('اختر موضوعًا للبدء أو افتح دليل الاستخدام لكل الشاشات.','company','items','new-invoice','pos-sales');
-  if(faq.ids?.every(i=>['اريد','ابغي','ابي','وين','كيف','متي','كم','اقدر'].includes(terms[i])))return {topic:'human'};
+  if(faq.ids?.every(i=>['اريد','ابغي','ابي','وين','كيف','متي','كم','اقدر','برنامج','محاسب','اشتراك','شركه','دعم'].includes(terms[i])))return {topic:'human'};
   return faq;
 }
