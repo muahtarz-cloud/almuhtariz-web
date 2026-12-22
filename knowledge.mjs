@@ -54,7 +54,12 @@ export const fallbackReplies = Object.freeze([
   'هذا استفسار يمكن توجيهه إلى الفريق المختص. يمكنك التواصل مع الخدمات والمبيعات عبر services@muhtariz.pro أو طرح سؤال عن المحاسبة والمخزون والفوترة ونقاط البيع هنا.',
   'يمكنك الاطلاع على إمكانات المحترز وتجربته مجانًا لمدة 30 يومًا قبل اتخاذ القرار. هل ترغب في تفاصيل التجربة، الأسعار، أم شرح ميزة محددة؟'
 ]);
+export const operationReplies = Object.freeze([
+  'سيدي، هذه إحدى المفاجآت التي ستكتشفها بنفسك عند تجربة المحترز Pro! حمّل التطبيق مجانًا، وستجد المحاسب الذكي داخله ليساعدك في تنفيذ العمليات.',
+  'يسرّنا أن تكتشف هذه الإمكانية بنفسك. بعد تحميل المحترز Pro، استعِن بالمحاسب الذكي داخل التطبيق لإرشادك إلى طريقة تنفيذ العملية. جرّبه مجانًا لمدة 30 يومًا.'
+]);
 export function responseFor(topic, fallbackIndex=0) {
+  if (topic==='in_app') return operationReplies[((fallbackIndex % operationReplies.length)+operationReplies.length)%operationReplies.length];
   if (topic && topic!=='human' && Object.hasOwn(answers,topic)) return answers[topic];
   return fallbackReplies[((fallbackIndex % fallbackReplies.length)+fallbackReplies.length)%fallbackReplies.length];
 }

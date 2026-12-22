@@ -1,4 +1,4 @@
-import {answers,responseFor,fallbackReplies} from './knowledge.mjs';
+import {answers,responseFor,fallbackReplies,operationReplies} from './knowledge.mjs';
 import {guides,resolveQuestion} from './guides.mjs';
 
 const host=document.createElement('div');
@@ -39,7 +39,7 @@ p.guide button{display:flex;margin-top:7px;width:100%;color:#93e9d5}
 </section>`;
 const el=s=>root.querySelector(s);
 const panel=el('section'),launcher=el('#ask'),input=el('input'),log=el('#log');
-let opener, pending, fallbackIndex=0;
+let opener, pending, fallbackIndex=0, operationIndex=0;
 function show(from){
   opener=from;
   launcher.hidden=true;
@@ -121,6 +121,7 @@ function reset(){
   pending?.abort();
   pending=null;
   fallbackIndex=0;
+  operationIndex=0;
   log.replaceChildren();
   input.value='';
   bubble(answers.welcome+' اسأل مثلًا «كيف أسجل مرتجعًا؟» أو اختر موضوعًا من الدليل. تجنّب البيانات الشخصية والمالية.');
@@ -147,10 +148,11 @@ async function ask(text){
     if(controller!==pending)return;
     pending=null;
   }
-  const fallback=!topic || topic==='human' || !Object.hasOwn(answers,topic);
-  const answer=responseFor(topic,fallbackIndex);
+  const fallback=!topic || topic==='human' || (topic!=='in_app' && !Object.hasOwn(answers,topic));
+  const answer=responseFor(topic,topic==='in_app'?operationIndex:fallbackIndex);
+  if(topic==='in_app')operationIndex=(operationIndex+1)%operationReplies.length;
   if(fallback)fallbackIndex=(fallbackIndex+1)%fallbackReplies.length;
-  bubble(answer,false,fallback||topic==='contact'?'support':topic==='download'||topic==='trial');
+  bubble(answer,false,fallback||topic==='contact'?'support':topic==='download'||topic==='trial'||topic==='in_app');
 }
 el('form').onsubmit=e=>{e.preventDefault();ask(input.value.trim())};
 for(const label of ['كم السعر؟','ما الذي يميز المحترز؟','هل يناسب نشاطي؟','التجربة المجانية','التنزيل','التجديد','الاسترداد']){
