@@ -1,4 +1,4 @@
-import {answers} from './knowledge.mjs';
+import {answers,responseFor,fallbackReplies} from './knowledge.mjs';
 import {guides,resolveQuestion} from './guides.mjs';
 
 const host=document.createElement('div');
@@ -39,7 +39,7 @@ p.guide button{display:flex;margin-top:7px;width:100%;color:#93e9d5}
 </section>`;
 const el=s=>root.querySelector(s);
 const panel=el('section'),launcher=el('#ask'),input=el('input'),log=el('#log');
-let opener, pending;
+let opener, pending, fallbackIndex=0;
 function show(from){
   opener=from;
   launcher.hidden=true;
@@ -69,8 +69,8 @@ function bubble(text,mine=false,link=false){
   if(mine) p.className='mine';
   if(link){
     const a=document.createElement('a');
-    a.href='#download';
-    a.textContent='الانتقال إلى قسم التنزيل';
+    a.href=link==='support' ? '/#support' : '/#download';
+    a.textContent=link==='support' ? 'التواصل مع فريق المحترز' : 'الانتقال إلى قسم التنزيل';
     a.onclick=hide;
     p.append(a);
   }
@@ -120,6 +120,7 @@ function clarify(prompt,choices){
 function reset(){
   pending?.abort();
   pending=null;
+  fallbackIndex=0;
   log.replaceChildren();
   input.value='';
   bubble(answers.welcome+' اسأل مثلًا «كيف أسجل مرتجعًا؟» أو اختر موضوعًا من الدليل. تجنّب البيانات الشخصية والمالية.');
@@ -146,10 +147,13 @@ async function ask(text){
     if(controller!==pending)return;
     pending=null;
   }
-  bubble(Object.hasOwn(answers,topic)?answers[topic]:answers.human,false,topic==='download'||topic==='trial');
+  const fallback=!topic || topic==='human' || !Object.hasOwn(answers,topic);
+  const answer=responseFor(topic,fallbackIndex);
+  if(fallback)fallbackIndex=(fallbackIndex+1)%fallbackReplies.length;
+  bubble(answer,false,fallback||topic==='contact'?'support':topic==='download'||topic==='trial');
 }
 el('form').onsubmit=e=>{e.preventDefault();ask(input.value.trim())};
-for(const label of ['كم السعر؟','التجربة المجانية','التنزيل','التجديد','الاسترداد']){
+for(const label of ['كم السعر؟','ما الذي يميز المحترز؟','هل يناسب نشاطي؟','التجربة المجانية','التنزيل','التجديد','الاسترداد']){
   const chip=document.createElement('button');
   chip.textContent=label;
   chip.onclick=()=>ask(label);
