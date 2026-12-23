@@ -1,4 +1,4 @@
-import {origin, legacyHost, installer, downloadsEnabled, downloadNotice} from './site-config.mjs';
+import {origin, legacyHost, installer, downloadsEnabled, downloadNotice, publicPaths} from './site-config.mjs';
 import {withPublisher} from './publisher.mjs';
 import {optimize} from './optimize.mjs';
 import {addGuides} from './seo.mjs';
@@ -41,6 +41,16 @@ if (!downloadsEnabled) {
   homepage=homepage.replace(button[0][0], '<span class="btn btn-green" aria-disabled="true">التنزيل غير متاح مؤقتًا</span><p class="dl-soon" role="status">'+downloadNotice+'</p>');
 }
 writeFileSync('dist/index.html',homepage.replaceAll(installer,origin+'/download').replace('</body>', '<script type="module" src="/chat.mjs"></script>\n</body>'));
+// Install the verified web container once on each public HTML page.
+const gtmId = 'GTM-WWV9SGKB';
+const gtmSnippet = `\n<!-- Google Tag Manager -->\n<script async src="https://www.googletagmanager.com/gtm.js?id=${gtmId}"></script>\n<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag('js', new Date());\n</script>\n<!-- End Google Tag Manager -->\n`;
+for (const path of publicPaths) {
+  if (path === '/download' || path === '/sitemap.xml') continue;
+  const file = 'dist/' + (path === '/' ? 'index' : path.slice(1)) + '.html';
+  const page = readFileSync(file, 'utf8');
+  if (!/<head>/i.test(page) || /googletagmanager\.com\/(?:gtm|gtag)\.js/.test(page)) throw Error('Unexpected Google tag state: ' + path);
+  writeFileSync(file, page.replace('<head>', '<head>' + gtmSnippet));
+}
 copyFileSync('BingSiteAuth.xml','dist/BingSiteAuth');
 appendFileSync('dist/_headers','/BingSiteAuth\n  Content-Type: application/xml; charset=utf-8\n');
 const extraProof = '82a4a8a37a3c4d50a71db0fee6d653e5';
