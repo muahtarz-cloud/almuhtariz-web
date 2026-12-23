@@ -1,0 +1,10 @@
+#analytics-preferences[hidden],#analytics-settings[hidden]{display:none!important}
+#analytics-preferences{position:fixed;z-index:9200;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:min(370px,calc(100% - 28px));padding:15px 16px;background:#142a25;color:#f4efe4;border:1px solid #4c6d60;border-radius:14px;box-shadow:0 10px 34px #0005;box-sizing:border-box;direction:rtl;text-align:right;font:14px/1.6 system-ui,sans-serif}
+#analytics-preferences h2{font-size:16px;margin:0 0 5px;color:#f4efe4}
+#analytics-preferences p{margin:0 0 10px}
+#analytics-preferences a{color:#f0c56b;text-decoration:underline}
+#analytics-preferences .analytics-actions{display:flex;gap:8px}
+#analytics-preferences button,#analytics-settings{font:inherit;cursor:pointer;border:1px solid #b7cbbe;border-radius:7px;background:#f4efe4;color:#142a25;padding:7px 12px}
+#analytics-preferences button{flex:1}
+#analytics-settings{margin:10px auto;display:block;background:transparent;color:inherit}
+#analytics-preferences button:focus-visible,#analytics-settings:focus-visible{outline:3px solid #f0c56b;outline-offset:2px}
