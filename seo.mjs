@@ -118,6 +118,22 @@ function practicalSection(slug){
     return `<section><h3>${esc(g.title)}</h3><p>${esc(g.answer)}</p></section>`;
   }).join('')}</div></section>`;
 }
+// Public YouTube tutorials only; use plain anchors, no third-party scripts or players.
+const tutorials={
+  accounting:[
+    ['الدرس 2: العملاء والموردون ومستويات الأسعار','3AlCOBE7A6k'],
+    ['الدرس 5: دفتر الأستاذ وتغيّر رصيد الصندوق','y79mWqztGFA'],
+    ['الدرس 6: الإقفال المحاسبي الشهري','8gWLVq-_1Zs']
+  ],
+  inventory:[['الدرس 3: بطاقة الصنف وأول فاتورة شراء','6P3jrL4fNZ8']],
+  zatca:[['الدرس 1: الربط مع الهيئة في ثلاث خطوات','KS5FJp23z6Q']],
+  einvoice:[['الدرس 1: الربط مع الهيئة في ثلاث خطوات','KS5FJp23z6Q']]
+};
+function tutorialSection(slug){
+  const videos=tutorials[slug];
+  if(!videos?.length)return '';
+  return `<section class="wrap practical" aria-labelledby="tutorial-title"><h2 id="tutorial-title">شروحات بالفيديو</h2><nav class="guide-links" aria-label="شروحات المحترز Pro على يوتيوب">${videos.map(([label,id])=>`<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${esc(label)} (يوتيوب)</a>`).join('')}</nav></section>`;
+}
 function render(p){
   const [question,answer,next,alt]=tips[p.slug];
   const url=base+'/'+p.slug;
@@ -147,7 +163,7 @@ ${p.steps.map(([h,t])=>`<li><h3>${esc(h)}</h3><p>${esc(t)}</p></li>`).join('\n')
 <aside><h2>${esc(p.example[0])}</h2><p>${esc(p.example[1])}</p>
 <h3>أدلة ذات صلة</h3><nav class="guide-links" aria-label="أدلة ذات صلة">${p.related.filter(slug=>slug!==next).map(link).join('')}</nav></aside>
 </div>
-${practicalSection(p.slug)}
+${practicalSection(p.slug)}${tutorialSection(p.slug)}
 </article></main>
 <footer class="wrap" id="download"><h2>جرّب المحترز على ويندوز</h2><div class="actions"><a class="cta" href="/#download">الانتقال إلى التنزيل</a><a href="/#support">الدعم الفني</a><a href="/">الرئيسية</a></div><p class="contact-line">الدعم الفني: ${publicEmail('support')}</p>${p.slug==='pricing'?'<p class="contact-line">الخدمات والمبيعات: '+publicEmail('services')+'</p>':''}<p class="publisher-note">دليل استخدام المحترز Pro من <a href="/#about">شركة المحترز للمقاولات العامة</a>.</p></footer>
 <script type="module" src="/chat.mjs"></script></body></html>`;
