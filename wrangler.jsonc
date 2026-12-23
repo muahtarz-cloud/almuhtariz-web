@@ -10,6 +10,7 @@
       "/",
       "/index.html",
       "/index",
+      "/robots.txt",
       "/sitemap.xml",
       "/accounting",
       "/accounting/",
@@ -53,6 +54,10 @@
   "routes": [
     {
       "pattern": "muhtariz.pro",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.muhtariz.pro",
       "custom_domain": true
     }
   ]

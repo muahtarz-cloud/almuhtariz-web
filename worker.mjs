@@ -5,6 +5,16 @@ const reply=(topic,status=200,source='fallback')=>Response.json({topic,source},{
 export default {
   async fetch(request,env) {
     const url = new URL(request.url);
+    const apex = new URL(origin).hostname;
+    const path = ['/index.html','/index'].includes(url.pathname) ? '/' :
+      url.pathname.replace(/\/$/, '').replace(/\.html$/, '') || '/';
+    // Redirect visitors to one fixed host. Never replay a support POST across origins.
+    if (url.hostname === 'www.' + apex || (url.hostname === apex && url.protocol === 'http:')) {
+      if (!['GET','HEAD'].includes(request.method)) {
+        return new Response(null,{status:403,headers:{'Cache-Control':'no-store'}});
+      }
+      return Response.redirect(origin + (publicPaths.has(path) ? path : url.pathname) + url.search,301);
+    }
     // Serve the exact verification path without static HTML redirects.
     if (url.pathname === '/yandex_1e11fb30e36715b5.html' && ['GET','HEAD'].includes(request.method)) {
       return new Response(request.method === 'HEAD' ? null : '<html>\n    <head>\n        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">\n    </head>\n    <body>Verification: 1e11fb30e36715b5</body>\n</html>\n', {
@@ -18,11 +28,10 @@ export default {
     }
     // Only public GET/HEAD marketing paths migrate. Keep proofs, cached assets and support API intact.
     if (['GET','HEAD'].includes(request.method)) {
-      const path = ['/index.html','/index'].includes(url.pathname) ? '/' : url.pathname.replace(/\/$/, '').replace(/\.html$/, '') || '/';
       if (publicPaths.has(path) && url.hostname === legacyHost) {
         return Response.redirect(origin + path + url.search, 301);
       }
-      if (url.hostname === new URL(origin).hostname && publicPaths.has(path) && url.pathname !== path) {
+      if (url.hostname === apex && publicPaths.has(path) && url.pathname !== path) {
         return Response.redirect(origin + path + url.search, 301);
       }
       if (path === '/download' && publicPaths.has(path)) {

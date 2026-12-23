@@ -1,0 +1,49 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import worker from './worker.mjs';
+import { origin, legacyHost, installer, downloadsEnabled } from './site-config.mjs';
+
+const cfg=JSON.parse(readFileSync('wrangler.jsonc','utf8'));
+const paths=[...readFileSync('sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
+assert.equal(new Set(paths).size,8);
+const served=new Set(cfg.routes.filter(r=>r.custom_domain).map(r=>r.pattern));
+assert.deepEqual(served,new Set(['muhtariz.pro','www.muhtariz.pro']));
+const env={ASSETS:{fetch:async ()=>new Response('asset')}};
+const call=(url,method='GET')=>worker.fetch(new Request(url,{method}),env);
+const q='?from=old%20site&v=2';
+let count=0;
+for (const p of [...paths,'/robots.txt','/sitemap.xml','/download']){
+  assert(cfg.assets.run_worker_first.includes(p));
+  for(const host of ['http://muhtariz.pro','http://www.muhtariz.pro','https://www.muhtariz.pro']){
+    for (const method of ['GET','HEAD']){
+      const r=await call(host+p+q,method);
+      assert.equal(r.status,301);
+      assert.equal(r.headers.get('location'),origin+p+q);
+      count++;
+    }
+  }
+  if(p!=='/download')assert.equal(await (await call(origin+p)).text(),'asset');
+  if(paths.includes(p)){
+    const old=await call('https://'+legacyHost+p+q);
+    assert.equal(old.status,301);
+    assert.equal(old.headers.get('location'),origin+p+q);
+  }
+}
+for(const p of ['/accounting.html','/pos/','/index.html','/index']){
+  const dest=p.startsWith('/index')?'/':p.replace(/\.html$|\/$/,'');
+  assert.equal((await call('http://www.muhtariz.pro'+p+q)).headers.get('location'),origin+dest+q);
+}
+assert.equal(new URL((await call('http://muhtariz.pro//example.org')).headers.get('location')).origin,origin);
+for(const p of readdirSync('.').filter(x=>/^google.*\.html$|^yandex_.*\.html$/.test(x))){
+  const proof=await call(origin+'/'+p);
+  assert.equal(proof.status,200);
+  assert.match(await proof.text(),/verification/i);
+}
+for (const host of ['http://muhtariz.pro','https://www.muhtariz.pro'])assert.equal((await call(host+'/api/support','POST')).status,403);
+assert.equal((await call(origin+'/api/support')).status,405);
+if(downloadsEnabled)assert.equal((await call(origin+'/download')).headers.get('location'),installer);
+const redirect=readFileSync('docs/index.html','utf8');
+assert(redirect.includes('content="0; url='+origin+'/"'));
+assert(redirect.includes('rel="canonical" href="'+origin+'/"'));
+assert.deepEqual(readdirSync('docs').sort(),['.nojekyll','index.html']);
+console.log('PASS',count,'redirects, canonical pages, download, support, verification, legacy URL, Pages source');
