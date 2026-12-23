@@ -10,7 +10,7 @@ root.innerHTML=`<style>
 button:hover{border-color:#f0c56b}button:focus-visible,input:focus-visible{outline:2px solid #f0c56b;outline-offset:2px}
 #ask,section{position:fixed;z-index:9000;left:16px;bottom:max(18px,env(safe-area-inset-bottom));box-shadow:0 10px 36px #0006}
 #ask,#send{background:#116654;border-color:#38c2a5;color:white;font-weight:bold}#ask{padding:10px 17px;border-radius:30px}
-section{width:min(392px,calc(100vw - 32px));height:min(565px,calc(100dvh - 44px));background:#0c1a17;border:1px solid #356357;border-radius:20px;display:flex;flex-direction:column;overflow:hidden}
+section{width:min(392px,calc(100vw - 32px));height:min(565px,calc(100vh - 44px));height:min(565px,calc(100dvh - 44px));background:#0c1a17;border:1px solid #356357;border-radius:20px;display:flex;flex-direction:column;overflow:hidden}
 [hidden]{display:none!important}header,form,nav{display:flex;align-items:center;gap:7px;padding:12px}
 header{background:#142a25;border-bottom:1px solid #234139}strong{flex:1;color:#f0c56b}small{font-size:12px;color:#b9c6c0;display:block;font-weight:normal}
 header button{padding:4px 10px;font-size:13px}#close{font-size:22px;width:40px;line-height:1}
@@ -18,7 +18,7 @@ header button{padding:4px 10px;font-size:13px}#close{font-size:22px;width:40px;l
 p.mine{margin-right:auto;background:#13594e;border-radius:3px 14px 14px 14px}a{display:block;color:#f0c56b}
 nav{flex-wrap:wrap;padding-block:6px;max-height:105px;overflow:auto}nav button{font-size:13px;color:#93e9d5;min-height:36px}
 form{border-top:1px solid #234139;margin-top:4px}input{background:#08110f;min-width:0;flex:1;border:1px solid #356357;border-radius:12px;padding:8px}input::placeholder{color:#abc1ba}
-@media(max-width:520px){#ask{font-size:13px;padding:8px 12px}input{font-size:16px}section{width:calc(100vw - 20px);left:10px;bottom:10px;height:min(550px,calc(100dvh - 20px))}}
+@media(max-width:520px){#ask{font-size:13px;padding:8px 12px}input{font-size:16px}section{width:calc(100vw - 20px);left:10px;bottom:10px;height:min(550px,calc(100vh - 20px));height:min(550px,calc(100dvh - 20px))}}
 @media(max-height:440px){nav{display:none}header,form{padding:6px}}
 @media print{:host{display:none}}
 select{width:100%;background:#142a25;color:#f0c56b;font:inherit;border:1px solid #356357;border-radius:10px;padding:5px 9px;min-height:39px}
@@ -41,19 +41,32 @@ const el=s=>root.querySelector(s);
 const panel=el('section'),launcher=el('#ask'),input=el('input'),log=el('#log');
 let opener, pending, fallbackIndex=0, operationIndex=0;
 function show(from){
+  opener?.setAttribute('aria-expanded','false');
   opener=from;
+  opener.setAttribute('aria-expanded','true');
   launcher.hidden=true;
   launcher.setAttribute('aria-expanded','true');
   panel.hidden=false;
-  input.focus({preventScroll:true});
+  // On touch screens let the customer see the conversation before opening the keyboard.
+  (matchMedia('(pointer: coarse)').matches ? el('#close') : input).focus({preventScroll:true});
 }
 function hide(){
   panel.hidden=true;
   launcher.hidden=false;
   launcher.setAttribute('aria-expanded','false');
+  opener?.setAttribute('aria-expanded','false');
   opener?.focus({preventScroll:true});
 }
-launcher.onclick=()=>show(launcher);
+function bindOpener(control){
+  control.setAttribute('aria-haspopup','dialog');
+  control.setAttribute('aria-expanded','false');
+  control.addEventListener('click',event=>{
+    event.preventDefault();
+    show(control);
+  });
+}
+bindOpener(launcher);
+document.querySelectorAll('[data-open-sales-chat]').forEach(bindOpener);
 el('#close').onclick=hide;
 root.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
 const inline=document.createElement('button');
@@ -61,7 +74,7 @@ inline.type='button';
 inline.className='btn btn-green';
 inline.style.marginTop='1rem';
 inline.textContent='اسأل وكيل المحترز';
-inline.onclick=()=>show(inline);
+bindOpener(inline);
 document.querySelector('#support .sec-head')?.append(inline);
 function bubble(text,mine=false,link=false){
   const p=document.createElement('p');
