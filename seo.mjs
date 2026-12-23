@@ -101,13 +101,13 @@ const practical={
   pricing:['company','subscriptions','backup','transition-review']
 };
 const titles={
-  accounting:'برنامج محاسبة سعودي وإدارة الحسابات',
+  accounting:'برنامج محاسبة للكمبيوتر بدون إنترنت',
   einvoice:'الفوترة الإلكترونية وإصدار الفواتير',
   zatca:'الربط مع هيئة الزكاة ومنصة فاتورة',
-  pos:'برنامج كاشير وإدارة نقاط البيع',
+  pos:'برنامج نقاط بيع وكاشير للمحلات',
   inventory:'إدارة المخزون والجرد والباركود',
   'ai-accountant':'المحاسب الذكي وتحليل الأرباح',
-  pricing:'الأسعار والتجربة المجانية'
+  pricing:'سعر برنامج محاسبة وتجربة مجانية 30 يومًا'
 };
 const supportById=new Map(guides.map(g=>[g.id,g]));
 const usedIds=Object.values(practical).flat();
@@ -172,8 +172,8 @@ ${practicalSection(p.slug)}${tutorialSection(p.slug)}
 }
 
 export function addGuides(html){
-  const title='المحترز Pro | برنامج محاسبة وفوترة إلكترونية سعودي';
-  const description='برنامج محاسبة عربي للمنشآت السعودية يدعم الفوترة الإلكترونية ونقاط البيع وإدارة المخزون والمحاسب الذكي. جرّب المحترز Pro مجانًا لمدة شهر.';
+  const title='برنامج محاسبة سعودي ونقاط بيع وفوترة إلكترونية | المحترز Pro';
+  const description='برنامج محاسبة سعودي للكمبيوتر يضم نقاط البيع والكاشير والمخزون والفوترة الإلكترونية. جرّب المحترز Pro مجانًا 30 يومًا، ثم 60 ريالًا شهريًا شاملة الضريبة.';
   html=html.replace(/<meta name="keywords"[^>]*>/,'')
     .replace(/<title>.*?<\/title>/,'<title>'+title+'</title>')
     .replace(/(<meta (?:property|name)="(?:og:|twitter:)?(title|description)" content=")[^"]*"/g,
