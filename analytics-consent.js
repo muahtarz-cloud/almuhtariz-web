@@ -15,7 +15,14 @@
     window.gtag('consent', 'update', { ...denied, analytics_storage: 'granted' });
     if (!announced) {
       announced = true;
+      // Basic consent mode: neither the GTM loader nor measurement tags are
+      // requested until the visitor affirmatively opts in.
+      window.gtag('js', new Date());
       dl.push({ event: 'muhtariz_analytics_consent_granted' });
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WWV9SGKB';
+      document.head.appendChild(script);
     }
   }
   if (choice === 'granted') grant();
