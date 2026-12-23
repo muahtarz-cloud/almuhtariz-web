@@ -224,7 +224,7 @@ export function addGuides(html){
   appendContact('الشركة المنتجة',`<p class="contact-line">الخدمات والمبيعات: ${publicEmail('services')}</p>`);
   const priceCTA='<a class="btn btn-green btn-xl" href="#download">جرّب مجانًا لمدة 30 يومًا</a>';
   if(html.split(priceCTA).length!==2)throw Error('Missing pricing contact insertion point');
-  html=html.replace(priceCTA,priceCTA+`<a class="btn btn-ghost btn-xl" href="mailto:services@muhtariz.pro">استفسارات الخدمات والمبيعات</a>`);
+  html=html.replace(priceCTA,priceCTA+`<a class="btn btn-ghost btn-xl" href="#support" data-open-sales-chat>استفسارات الخدمات والمبيعات</a>`);
   const website={'@context':'https://schema.org','@type':'WebSite',url:base+'/',
     name:'المحترز Pro',alternateName:'Almuhtariz Pro',inLanguage:'ar-SA'};
   const identity='<script type="application/ld+json">'+JSON.stringify(website)+'</script>';
