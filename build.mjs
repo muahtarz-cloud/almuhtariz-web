@@ -41,18 +41,16 @@ if (!downloadsEnabled) {
   homepage=homepage.replace(button[0][0], '<span class="btn btn-green" aria-disabled="true">التنزيل غير متاح مؤقتًا</span><p class="dl-soon" role="status">'+downloadNotice+'</p>');
 }
 writeFileSync('dist/index.html',homepage.replaceAll(installer,origin+'/download').replace('</body>', '<script type="module" src="/chat.mjs"></script>\n</body>'));
-// Install the verified web container once on each public HTML page.
-const gtmId = 'GTM-WWV9SGKB';
+// Apply first-party consent controls before requesting any measurement code.
 const analyticsPrivacy = '<div id="analytics-preferences" role="region" aria-label="إحصاءات الاستخدام" hidden><h2>إحصاءات الاستخدام الاختيارية</h2><p>بموافقتك نستخدم Google Analytics وملفات تعريف الارتباط لقياس الزيارات ونقرات التنزيل فقط، دون تتبع إعلاني. يمكنك تغيير اختيارك في أي وقت. <a href="/#policies">الخصوصية</a></p><div class="analytics-actions"><button type="button" data-choice="granted">أوافق</button><button type="button" data-choice="denied">أرفض</button></div></div><button type="button" id="analytics-settings" hidden>إعدادات الخصوصية</button>';
 const analyticsNotice = '<li>إحصاءات الموقع اختيارية: عند الموافقة تُستخدم Google Analytics وملفات تعريف الارتباط لقياس مشاهدة الصفحات ونقرات التنزيل، دون تفعيل ميزات الإعلانات. يمكنك الرفض أو تغيير اختيارك عبر «إعدادات الخصوصية». <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer" target="_blank">كيف تستخدم Google البيانات</a>.</li>';
 const noticeAnchor = '<li>تُستخدم بيانات التهيئة لغرض تشغيل النظام وتهيئة الفوترة الإلكترونية للمنشأة نفسها.</li>';
-const gtmSnippet = `\n<!-- Google Tag Manager -->\n<script async src="https://www.googletagmanager.com/gtm.js?id=${gtmId}"></script>\n<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag('js', new Date());\n</script>\n<!-- End Google Tag Manager -->\n`;
 for (const path of publicPaths) {
   if (path === '/download' || path === '/sitemap.xml') continue;
   const file = 'dist/' + (path === '/' ? 'index' : path.slice(1)) + '.html';
   const page = readFileSync(file, 'utf8');
   if (!/<head>/i.test(page) || /googletagmanager\.com\/(?:gtm|gtag)\.js/.test(page)) throw Error('Unexpected Google tag state: ' + path);
-  let output = page.replace('<head>', '<head>\n<link rel="stylesheet" href="/analytics-consent.css">\n<script src="/analytics-consent.js"></script>' + gtmSnippet);
+  let output = page.replace('<head>', '<head>\n<link rel="stylesheet" href="/analytics-consent.css">\n<script src="/analytics-consent.js"></script>');
   if (path === '/') {
     if (!output.includes(noticeAnchor)) throw Error('Missing privacy policy');
     output = output.replace(noticeAnchor, noticeAnchor + analyticsNotice);
