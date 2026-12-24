@@ -1,3 +1,4 @@
+import {aliases,profile,sources} from './identity.mjs';
 // Use visible answers, the download button and the canonical URL from this build.
 import {downloadsEnabled} from './site-config.mjs';
 export function withPublisher(html) {
@@ -29,6 +30,7 @@ export function withPublisher(html) {
     if (org.name!==name || find('SoftwareApplication').publisher.name!==name) throw Error('Publisher mismatch');
     Object.assign(org,{'@id':url+'#publisher',url:url+'#about'});
     Object.assign(find('SoftwareApplication'),{
+      alternateName:aliases, sameAs:sources, subjectOf:{'@id':url+profile.slice(1)+'#page'},
       '@id':url+'#software', url, ...(downloadsEnabled ? {downloadUrl} : {}),
       publisher:{'@type':'Organization','@id':org['@id'],name}
     });

@@ -4,4 +4,4 @@ export const installer = 'https://github.com/blomunited11-dot/almuhtariz-downloa
 // Pause only public installer delivery until the official launch is complete.
 export const downloadsEnabled = true;
 export const downloadNotice = 'لم يكتمل الإطلاق الرسمي بعد. ما زلنا نعمل على تجهيز النسخة النهائية من المحترز Pro، وسيُتاح التنزيل بعد اكتمال الإطلاق.';
-export const publicPaths = new Set(['/', '/accounting', '/einvoice', '/zatca', '/pos', '/inventory', '/ai-accountant', '/pricing', '/wholesale-retail', '/small-business', '/windows-accounting', '/shop-accounting', '/local-accounting', '/sales-purchases', '/download', '/sitemap.xml']);
+export const publicPaths = new Set(['/', '/accounting', '/einvoice', '/zatca', '/pos', '/inventory', '/ai-accountant', '/pricing', '/wholesale-retail', '/small-business', '/windows-accounting', '/shop-accounting', '/local-accounting', '/sales-purchases', '/almuhtariz-pro', '/download', '/sitemap.xml']);

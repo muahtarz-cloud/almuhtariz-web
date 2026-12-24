@@ -1,5 +1,6 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {pages as originalPages} from './topics.mjs';
+import {aliases,profile} from './identity.mjs';
 import {solutions} from './solutions.mjs';
 const pages=[...originalPages,...solutions];
 import {guides} from './guides.mjs';
@@ -156,6 +157,8 @@ function render(p){
   const data={'@context':'https://schema.org','@type':'WebPage',url,name:p.title,description:p.intro,inLanguage:'ar-SA',
     image:url+'.webp',publisher:{'@type':'Organization','@id':base+'/#publisher',name:'شركة المحترز للمقاولات العامة',url:base+'/#about'},isPartOf:{'@type':'WebSite',name:'المحترز Pro',url:base+'/'}};
   if(p.video){
+    data.about={'@id':base+'/#software'};
+    data.isPartOf['@id']=base+'/#website';
     const {id,name,uploadDate}=p.video;
     if(!/^[\w-]{11}$/.test(id)||!name||!Number.isFinite(Date.parse(uploadDate)))throw Error('Invalid video');
     save(id+'.jpg',readFileSync(id+'.jpg'));
@@ -188,7 +191,7 @@ ${p.steps.map(([h,t])=>`<li><h3>${esc(h)}</h3><p>${esc(t)}</p></li>`).join('\n')
 <h3>أدلة ذات صلة</h3><nav class="guide-links" aria-label="أدلة ذات صلة">${p.related.filter(slug=>slug!==next).map(link).join('')}</nav></aside>
 </div>
 ${practical[p.slug]?practicalSection(p.slug):''}${tutorialSection(p.slug)}
-</article></main>
+${p.video?`<p class="wrap"><a href="${profile}">المحترز للمحاسبة · <bdi lang="en">Almuhtariz Pro</bdi> — خصائص البرنامج وروابطه الرسمية</a></p>`:''}</article></main>
 <footer class="wrap" id="download"><h2>جرّب المحترز على ويندوز</h2><div class="actions"><a class="cta" href="/#download">الانتقال إلى التنزيل</a><a href="/#support">الدعم الفني</a><a href="/">الرئيسية</a></div><p class="contact-line">الدعم الفني: ${publicEmail('support')}</p>${p.slug==='pricing'?'<p class="contact-line">الخدمات والمبيعات: '+publicEmail('services')+'</p>':''}<p class="publisher-note">دليل استخدام المحترز Pro من <a href="/#about">شركة المحترز للمقاولات العامة</a>.</p></footer>
 <script type="module" src="/chat.mjs"></script></body></html>`;
 }
@@ -203,7 +206,7 @@ export function addGuides(html){
     .replace(/<div class="hero-brand">(.*?)<\/div>\s*<h1>.*?<\/h1>/,
       '<h1><span class="hero-brand">$1</span> برنامج محاسبة <span class="g">وفوترة إلكترونية</span> للمنشآت السعودية</h1>');
   if(html.includes('name="keywords"')||!html.includes('<h1><span class="hero-brand">'))throw Error('Unexpected homepage markup');
-  const urls=[base+'/',...pages.map(p=>base+'/'+p.slug)];
+  const urls=[base+'/',...pages.map(p=>base+'/'+p.slug),base+profile];
   const sitemap=readFileSync('sitemap.xml','utf8');
   const listed=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
   if(bySlug.size!==pages.length || listed.length!==urls.length || !urls.every(url=>listed.includes(url)))throw Error('Sitemap mismatch');
@@ -220,7 +223,7 @@ export function addGuides(html){
     image(p.image,p.slug+'.webp','webp');
     save(p.slug+'.html',render(p));
   }
-  const directory=`<section id="product-guides"><div class="wrap"><h2>أدلة استخدام المحترز Pro</h2><p>اختر موضوعًا للتعرّف على طريقة العمل داخل البرنامج، مع أمثلة وإجراءات مراجعة وشاشات من المحترز.</p><nav class="guide-links" aria-label="أدلة استخدام البرنامج">${originalPages.map(p=>link(p.slug)).join('')}</nav><h2 style="margin-top:2rem">حلول المحترز حسب نشاطك</h2><nav class="guide-links" aria-label="حلول المحترز حسب نشاطك">${solutions.map(p=>link(p.slug)).join('')}</nav></div></section>`;
+  const directory=`<section id="product-guides"><div class="wrap"><h2>أدلة استخدام المحترز Pro</h2><p><a class="guide-context" href="${profile}">المحترز للمحاسبة · <bdi lang="en">Almuhtariz Pro</bdi> — خصائص البرنامج وروابطه الرسمية</a></p><p>اختر موضوعًا للتعرّف على طريقة العمل داخل البرنامج، مع أمثلة وإجراءات مراجعة وشاشات من المحترز.</p><nav class="guide-links" aria-label="أدلة استخدام البرنامج">${originalPages.map(p=>link(p.slug)).join('')}</nav><h2 style="margin-top:2rem">حلول المحترز حسب نشاطك</h2><nav class="guide-links" aria-label="حلول المحترز حسب نشاطك">${solutions.map(p=>link(p.slug)).join('')}</nav></div></section>`;
   const menuLink='<a href="#product-guides">الأدلة</a>';
   html=html.replace(/(<nav id="menu"[^>]*>[\s\S]*?)(<a href="#support">)/, (_,start,end)=>start+menuLink+'\n      '+end)
     .replace(/(<nav aria-label="روابط أسفل الصفحة"[^>]*>)/,'$1'+menuLink);
@@ -248,7 +251,8 @@ export function addGuides(html){
   if(html.split(priceCTA).length!==2)throw Error('Missing pricing contact insertion point');
   html=html.replace(priceCTA,priceCTA+`<a class="btn btn-ghost btn-xl" href="#support" data-open-sales-chat>استفسارات الخدمات والمبيعات</a>`);
   const website={'@context':'https://schema.org','@type':'WebSite',url:base+'/',
-    name:'المحترز Pro',alternateName:'Almuhtariz Pro',inLanguage:'ar-SA'};
+    name:'المحترز Pro',alternateName:aliases,inLanguage:'ar-SA',
+    '@id':base+'/#website',publisher:{'@id':base+'/#publisher'},about:{'@id':base+'/#software'}};
   const identity='<script type="application/ld+json">'+JSON.stringify(website)+'</script>';
   return html.replace('</head>',identity+'<style>'+css+'</style></head>').replace('<section id="tour">',directory+'\n<section id="tour">');
 }

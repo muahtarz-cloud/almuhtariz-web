@@ -41,6 +41,8 @@ if (!downloadsEnabled) {
   homepage=homepage.replace(button[0][0], '<span class="btn btn-green" aria-disabled="true">التنزيل غير متاح مؤقتًا</span><p class="dl-soon" role="status">'+downloadNotice+'</p>');
 }
 writeFileSync('dist/index.html',homepage.replaceAll(installer,origin+'/download').replace('</body>', '<script type="module" src="/chat.mjs"></script>\n</body>'));
+import {renderProfile} from './identity.mjs';
+writeFileSync('dist/almuhtariz-pro.html',renderProfile(readFileSync('dist/index.html','utf8')));
 // Install the verified web container once on each public HTML page.
 const gtmId = 'GTM-WWV9SGKB';
 const gtmSnippet = `\n<!-- Google Tag Manager -->\n<script async src="https://www.googletagmanager.com/gtm.js?id=${gtmId}"></script>\n<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag('js', new Date());\n</script>\n<!-- End Google Tag Manager -->\n`;
