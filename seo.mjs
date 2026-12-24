@@ -150,6 +150,63 @@ function videoFigure({id,name}){
   const url='https://www.youtube.com/watch?v='+id;
   return `<figure><a class="clip" data-video="${id}" href="${url}" aria-label="تشغيل الفيديو: ${esc(name)}"><img src="/${id}.jpg" width="480" height="360" alt="${esc(name)}"><span>شاهد الشرح العملي</span></a><figcaption>شرح من قناة المحترز Pro · <a href="${url}" target="_blank" rel="noopener noreferrer">افتح الفيديو على YouTube</a></figcaption><script type="module" src="/tutorial-player.mjs"></script></figure>`;
 }
+const cases = {
+  'ai-accountant': [
+    'هل يستحق عرض الخصم أن يتكرّر؟',
+    'جرّب أن تسأل المحاسب الذكي «قارن مجمل ربح الصنف في أسبوع العرض بالأسبوع السابق، وافصل أثر السعر عن أثر الكمية». اختر الصنف نفسه والفرع نفسه، واستبعد الضريبة من المقارنة.',
+    'في مثال افتراضي، بعت 100 قطعة بسعر 20 ريالًا وتكلفة 12 ريالًا للقطعة. مجمل الربح 800 ريال. عند تخفيض السعر إلى 17 ريالًا وبيع 140 قطعة ارتفعت المبيعات من 2,000 إلى 2,380 ريالًا، لكن مجمل الربح انخفض إلى 700 ريال.',
+    'للوصول إلى 800 ريال بالسعر المخفّض تحتاج إلى بيع 160 قطعة عند ثبات التكلفة. راجع المرتجعات وصافي الكمية وتكلفة البيع في التقارير قبل تكرار العرض.',
+    'shop-accounting','wholesale-retail'
+  ],
+  pos: [
+    'كيف تختبر باركود الحبة والعبوة قبل فتح الكاشير؟',
+    'لنفترض أن المتجر يبيع زجاجة الماء بريالين وعبوة من 6 زجاجات بعشرة ريالات. عند تجهيز الصنف، ابدأ بسلة تجريبية فارغة وامسح باركود العبوة مرة واحدة. راجع اسم الصنف والوحدة والسعر الظاهر قبل تحصيل أي مبلغ.',
+    'أضف زجاجتين منفردتين. إذا كانت الأسعار نهائية ولا توجد خصومات إضافية، فالمتوقع 14 ريالًا مقابل 8 زجاجات. ظهور 16 ريالًا قد يعني أن الكاشير احتسب العبوة بسعر ست حبات منفردة.',
+    'إذا ظهر فرق، راجع الباركود المرتبط بكل وحدة ومستوى السعر المستخدم. أفرغ سلة الاختبار قبل خدمة العميل. وعند أول بيع فعلي طابق الكمية المباعة مع حركة الصنف في المستودع.',
+    'wholesale-retail','shop-accounting'
+  ],
+  accounting: [
+    'لماذا يبقى للعميل رصيد بعد السداد؟',
+    'في مثال لحساب عميل، بدأ الشهر برصيد مستحق قدره 300 ريال. اشترى بالأجل بمبلغ 900 ريال وسدّد 700 ريال. يبقى عليه 500 ريال، منها جزء من رصيد الفترة السابقة.',
+    'اعرض كشف الحساب من بداية الشهر، وقارن رصيد الافتتاح بالفترة السابقة. طابق رقم سند القبض وتاريخه واسم العميل قبل تسجيل أي مبلغ إضافي.',
+    'sales-purchases','small-business'
+  ],
+  einvoice: [
+    'كيف تتحقق من سعر الوحدة قبل إصدار الفاتورة؟',
+    'طلب عميل صندوقين، وفي كل صندوق 12 قطعة. إذا كان سعر الصندوق المتفق عليه 90 ريالًا، فإجمالي البضاعة قبل أي خصم أو ضريبة هو 180 ريالًا. راجع وحدة البيع عند قراءة الباركود.',
+    'عند ظهور 24 قطعة في المعاينة، تحقّق من أن السعر المعروض للقطعة يعادل 7.50 ريال في هذا المثال. راجع الإجمالي وبيانات المشتري قبل الإصدار حتى لا يتكرر احتساب سعر الصندوق لكل قطعة.',
+    'wholesale-retail','sales-purchases'
+  ],
+  zatca: [
+    'ما الذي تراجعه عند عودة الاتصال؟',
+    'افترض أنك أنهيت ثلاث فواتير أثناء اضطراب الشبكة. دوّن أرقامها وأوقات إصدارها، ثم افتح متابعة الفوترة بعد عودة الاتصال وابحث عن حالة كل مستند على حدة.',
+    'إذا ظهرت نتيجة لفاتورتين وبقيت الثالثة قيد الانتظار، فتابع المستند الثالث من سجله الأصلي. تجنّب إعادة إنشاء البيع أو تكرار الربط. إذا استمر التعثر، احتفظ بنص الرسالة ورقم المستند للدعم من دون مشاركة رمز الربط.',
+    'local-accounting','windows-accounting'
+  ],
+  inventory: [
+    'كيف تطابق الجرد عند الشراء بالكرتون والبيع بالقطعة؟',
+    'استلمت 5 كراتين في كل منها 12 قطعة، وبعت 17 قطعة. مع رصيد افتتاحي صفري ودون حركات أخرى، يجب أن تجد 43 قطعة، أي 3 كراتين كاملة و7 قطع منفردة.',
+    'إذا وجدت 31 قطعة فقط، فالفرق يساوي كرتونًا كاملًا. راجع معامل التحويل في بطاقة الصنف ومستودع الاستلام وأي تحويل إلى فرع آخر قبل تسوية الجرد.',
+    'wholesale-retail','shop-accounting'
+  ],
+  pricing: [
+    'كيف تعرف أن البرنامج يناسب منشأتك خلال التجربة؟',
+    'اختر دورة بيع صغيرة ببيانات تجريبية. أضف صنفًا، وسجّل استلام كمية منه، ثم نفّذ بيعًا وتحقق من الرصيد ومجمل الربح. قارن الوقت الذي استغرقته بالوقت المعتاد في منشأتك.',
+    'قبل اختيار الاشتراك، اختبر صلاحيات الموظفين على أجهزتك وتأكد من معرفة المسؤول بمكان النسخة الاحتياطية. دوّن أي أسئلة عن التجديد أو نقل الجهاز واطرحها على الدعم قبل الشراء.',
+    'windows-accounting','small-business','local-accounting'
+  ]
+};
+
+function caseStudy(slug){
+  if(!Object.hasOwn(cases,slug))return '';
+  const [heading,...items]=cases[slug];
+  const firstLink=items.findIndex(item=>bySlug.has(item));
+  if(firstLink<1)throw Error('Missing case links '+slug);
+  return `<section class="wrap practical" aria-labelledby="case-title"><h2 id="case-title">${esc(heading)}</h2>
+<div style="max-width:75ch">${items.slice(0,firstLink).map(t=>`<p>${esc(t)}</p>`).join('')}</div>
+<nav aria-label="دروس مرتبطة بالمثال" class="guide-links">${items.slice(firstLink).map(link).join('')}</nav></section>`;
+}
+
 function render(p){
   const [question,answer,next,alt]=tips[p.slug] ?? [p.question,p.answer,p.related[0],p.alt];
   const url=base+'/'+p.slug;
@@ -190,7 +247,7 @@ ${p.steps.map(([h,t])=>`<li><h3>${esc(h)}</h3><p>${esc(t)}</p></li>`).join('\n')
 <aside><h2>${esc(p.example[0])}</h2><p>${esc(p.example[1])}</p>
 <h3>أدلة ذات صلة</h3><nav class="guide-links" aria-label="أدلة ذات صلة">${p.related.filter(slug=>slug!==next).map(link).join('')}</nav></aside>
 </div>
-${practical[p.slug]?practicalSection(p.slug):''}${tutorialSection(p.slug)}
+${caseStudy(p.slug)}${practical[p.slug]?practicalSection(p.slug):''}${tutorialSection(p.slug)}
 ${p.video?`<p class="wrap"><a href="${profile}">المحترز للمحاسبة · <bdi lang="en">Almuhtariz Pro</bdi> — خصائص البرنامج وروابطه الرسمية</a></p>`:''}</article></main>
 <footer class="wrap" id="download"><h2>جرّب المحترز على ويندوز</h2><div class="actions"><a class="cta" href="/#download">الانتقال إلى التنزيل</a><a href="/#support">الدعم الفني</a><a href="/">الرئيسية</a></div><p class="contact-line">الدعم الفني: ${publicEmail('support')}</p>${p.slug==='pricing'?'<p class="contact-line">الخدمات والمبيعات: '+publicEmail('services')+'</p>':''}<p class="publisher-note">دليل استخدام المحترز Pro من <a href="/#about">شركة المحترز للمقاولات العامة</a>.</p></footer>
 <script type="module" src="/chat.mjs"></script></body></html>`;
