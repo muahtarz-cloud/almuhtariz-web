@@ -5,7 +5,7 @@ import { origin, legacyHost, installer, downloadsEnabled } from './site-config.m
 
 const cfg=JSON.parse(readFileSync('wrangler.jsonc','utf8'));
 const paths=[...readFileSync('sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
-assert.equal(new Set(paths).size,8);
+assert.equal(new Set(paths).size,14);
 const served=new Set(cfg.routes.filter(r=>r.custom_domain).map(r=>r.pattern));
 assert.deepEqual(served,new Set(['muhtariz.pro','www.muhtariz.pro']));
 const env={ASSETS:{fetch:async ()=>new Response('asset')}};

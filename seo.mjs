@@ -1,5 +1,7 @@
 import {readFileSync,writeFileSync} from 'node:fs';
-import {pages} from './topics.mjs';
+import {pages as originalPages} from './topics.mjs';
+import {solutions} from './solutions.mjs';
+const pages=[...originalPages,...solutions];
 import {guides} from './guides.mjs';
 
 import {origin as base} from './site-config.mjs';
@@ -136,12 +138,32 @@ function tutorialSection(slug){
   if(!videos?.length)return '';
   return `<section class="wrap practical" aria-labelledby="tutorial-title"><h2 id="tutorial-title">شروحات بالفيديو</h2><nav class="guide-links" aria-label="شروحات المحترز Pro على يوتيوب">${videos.map(([label,id])=>`<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${esc(label)} (يوتيوب)</a>`).join('')}</nav></section>`;
 }
+const videoStyle = `<style>
+.clip{position:relative;display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden;border:1px solid #547765;border-radius:16px;background:#07120e;box-shadow:0 20px 55px #0004}
+.clip img,.clip iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;border-radius:0}
+a.clip{aspect-ratio:auto;text-decoration:none;padding-bottom:12px;gap:12px;background:#10211d}a.clip img{position:static;aspect-ratio:16/9;height:auto;box-shadow:none}.clip span{display:flex;align-items:center;gap:.55em;background:#10211df5;border:1px solid #f0c56b;border-radius:99px;color:#fff;padding:6px 18px;font-size:1rem;font-weight:700}
+.clip span:before{content:"";border-block:7px solid transparent;border-left:12px solid #f0c56b}
+.clip:hover span,.clip:focus-visible span{background:#205646}
+</style>`;
+function videoFigure({id,name}){
+  const url='https://www.youtube.com/watch?v='+id;
+  return `<figure><a class="clip" data-video="${id}" href="${url}" aria-label="تشغيل الفيديو: ${esc(name)}"><img src="/${id}.jpg" width="480" height="360" alt="${esc(name)}"><span>شاهد الشرح العملي</span></a><figcaption>شرح من قناة المحترز Pro · <a href="${url}" target="_blank" rel="noopener noreferrer">افتح الفيديو على YouTube</a></figcaption><script type="module" src="/tutorial-player.mjs"></script></figure>`;
+}
 function render(p){
-  const [question,answer,next,alt]=tips[p.slug];
+  const [question,answer,next,alt]=tips[p.slug] ?? [p.question,p.answer,p.related[0],p.alt];
   const url=base+'/'+p.slug;
-  const title=titles[p.slug]+' | المحترز Pro';
+  const title=(titles[p.slug] ?? p.title)+' | المحترز Pro';
   const data={'@context':'https://schema.org','@type':'WebPage',url,name:p.title,description:p.intro,inLanguage:'ar-SA',
     image:url+'.webp',publisher:{'@type':'Organization','@id':base+'/#publisher',name:'شركة المحترز للمقاولات العامة',url:base+'/#about'},isPartOf:{'@type':'WebSite',name:'المحترز Pro',url:base+'/'}};
+  if(p.video){
+    const {id,name,uploadDate}=p.video;
+    if(!/^[\w-]{11}$/.test(id)||!name||!Number.isFinite(Date.parse(uploadDate)))throw Error('Invalid video');
+    save(id+'.jpg',readFileSync(id+'.jpg'));
+    save('tutorial-player.mjs',readFileSync('tutorial-player.mjs'));
+    data.video={'@type':'VideoObject',name,description:p.intro,uploadDate,
+      thumbnailUrl:base+'/'+id+'.jpg',embedUrl:'https://www.youtube-nocookie.com/embed/'+id,
+      url:'https://www.youtube.com/watch?v='+id,inLanguage:'ar'};
+  }
   return `<!doctype html><html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="index,follow">
@@ -151,21 +173,21 @@ function render(p){
 <meta property="og:url" content="${url}"><meta property="og:description" content="${esc(p.intro)}">
 <meta property="og:image" content="${url}.webp">
 <script type="application/ld+json">${JSON.stringify(data).replaceAll('<','\\u003c')}</script>
-<link rel="stylesheet" href="/product-guides.css"></head><body>
+<link rel="stylesheet" href="/product-guides.css">${p.video?videoStyle:""}</head><body>
 <header><div class="wrap"><a class="brand" href="/"><img src="/guide-logo.png" width="44" height="44" alt="شعار المحترز"><span>المحترز <b>Pro</b></span></a><a href="/#download" class="cta">تنزيل البرنامج</a></div></header>
 <main><article><div class="hero"><div class="wrap grid">
 <div><a class="eyebrow" href="/#product-guides">أدلة المحترز</a> · ${esc(p.label)}
 <h1>${esc(p.title)}</h1><p>${esc(p.intro)}</p></div>
-<figure><a href="/${p.slug}.webp"><img src="/${p.slug}.webp" alt="${esc(alt)} في المحترز Pro"></a><figcaption>اضغط على الصورة لعرض الشاشة بالحجم الكامل</figcaption></figure>
+${p.video?videoFigure(p.video):`<figure><a href="/${p.slug}.webp"><img src="/${p.slug}.webp" alt="${esc(alt)} في المحترز Pro"></a><figcaption>اضغط على الصورة لعرض الشاشة بالحجم الكامل</figcaption></figure>`}
 </div></div>
-<div class="wrap grid content"><section><h2>${p.slug==='pricing'?'اختيار الاشتراك':'خطوات العمل في المحترز'}</h2><ol>
+<div class="wrap grid content"><section><h2>${p.heading ?? (p.slug==='pricing'?'اختيار الاشتراك':'خطوات العمل في المحترز')}</h2><ol>
 ${p.steps.map(([h,t])=>`<li><h3>${esc(h)}</h3><p>${esc(t)}</p></li>`).join('\n')}</ol>
 <h2 style="margin-top:2rem">${esc(question)}</h2><p>${esc(answer)}</p>
 <p>للمتابعة، راجع دليل ${link(next)}.</p></section>
 <aside><h2>${esc(p.example[0])}</h2><p>${esc(p.example[1])}</p>
 <h3>أدلة ذات صلة</h3><nav class="guide-links" aria-label="أدلة ذات صلة">${p.related.filter(slug=>slug!==next).map(link).join('')}</nav></aside>
 </div>
-${practicalSection(p.slug)}${tutorialSection(p.slug)}
+${practical[p.slug]?practicalSection(p.slug):''}${tutorialSection(p.slug)}
 </article></main>
 <footer class="wrap" id="download"><h2>جرّب المحترز على ويندوز</h2><div class="actions"><a class="cta" href="/#download">الانتقال إلى التنزيل</a><a href="/#support">الدعم الفني</a><a href="/">الرئيسية</a></div><p class="contact-line">الدعم الفني: ${publicEmail('support')}</p>${p.slug==='pricing'?'<p class="contact-line">الخدمات والمبيعات: '+publicEmail('services')+'</p>':''}<p class="publisher-note">دليل استخدام المحترز Pro من <a href="/#about">شركة المحترز للمقاولات العامة</a>.</p></footer>
 <script type="module" src="/chat.mjs"></script></body></html>`;
@@ -198,7 +220,7 @@ export function addGuides(html){
     image(p.image,p.slug+'.webp','webp');
     save(p.slug+'.html',render(p));
   }
-  const directory=`<section id="product-guides"><div class="wrap"><h2>أدلة استخدام المحترز Pro</h2><p>اختر موضوعًا للتعرّف على طريقة العمل داخل البرنامج، مع أمثلة وإجراءات مراجعة وشاشات من المحترز.</p><nav class="guide-links" aria-label="أدلة استخدام البرنامج">${pages.map(p=>link(p.slug)).join('')}</nav></div></section>`;
+  const directory=`<section id="product-guides"><div class="wrap"><h2>أدلة استخدام المحترز Pro</h2><p>اختر موضوعًا للتعرّف على طريقة العمل داخل البرنامج، مع أمثلة وإجراءات مراجعة وشاشات من المحترز.</p><nav class="guide-links" aria-label="أدلة استخدام البرنامج">${originalPages.map(p=>link(p.slug)).join('')}</nav><h2 style="margin-top:2rem">حلول المحترز حسب نشاطك</h2><nav class="guide-links" aria-label="حلول المحترز حسب نشاطك">${solutions.map(p=>link(p.slug)).join('')}</nav></div></section>`;
   const menuLink='<a href="#product-guides">الأدلة</a>';
   html=html.replace(/(<nav id="menu"[^>]*>[\s\S]*?)(<a href="#support">)/, (_,start,end)=>start+menuLink+'\n      '+end)
     .replace(/(<nav aria-label="روابط أسفل الصفحة"[^>]*>)/,'$1'+menuLink);

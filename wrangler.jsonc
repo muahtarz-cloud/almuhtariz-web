@@ -35,7 +35,25 @@
       "/pricing.html",
       "/download",
       "/download/",
-      "/download.html"
+      "/download.html",
+      "/wholesale-retail",
+      "/wholesale-retail/",
+      "/wholesale-retail.html",
+      "/small-business",
+      "/small-business/",
+      "/small-business.html",
+      "/windows-accounting",
+      "/windows-accounting/",
+      "/windows-accounting.html",
+      "/shop-accounting",
+      "/shop-accounting/",
+      "/shop-accounting.html",
+      "/local-accounting",
+      "/local-accounting/",
+      "/local-accounting.html",
+      "/sales-purchases",
+      "/sales-purchases/",
+      "/sales-purchases.html"
     ]
   },
   "ai": {
