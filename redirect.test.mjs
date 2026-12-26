@@ -42,6 +42,17 @@ for(const p of readdirSync('.').filter(x=>/^google.*\.html$|^yandex_.*\.html$/.t
 for (const host of ['http://muhtariz.pro','https://www.muhtariz.pro'])assert.equal((await call(host+'/api/support','POST')).status,403);
 assert.equal((await call(origin+'/api/support')).status,405);
 if(downloadsEnabled)assert.equal((await call(origin+'/download')).headers.get('location'),installer);
+for (const path of paths) {
+  const page=readFileSync('dist/'+(path==='/'?'index':path.slice(1))+'.html','utf8');
+  const footer=page.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
+  for (const url of ['https://www.tiktok.com/@almuhtariz','https://www.instagram.com/almuahtarz.pro/']) {
+    assert.equal(footer?.split('href="'+url+'"').length,2,path+' social footer '+url);
+    if (path==='/' || path==='/almuhtariz-pro') {
+      const graph=JSON.parse(page.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'];
+      assert(graph.find(x=>x['@type']==='SoftwareApplication').sameAs.includes(url),path+' sameAs '+url);
+    }
+  }
+}
 const redirect=readFileSync('docs/index.html','utf8');
 assert(redirect.includes('content="0; url='+origin+'/"'));
 assert(redirect.includes('rel="canonical" href="'+origin+'/"'));

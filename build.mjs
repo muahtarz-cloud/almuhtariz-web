@@ -41,7 +41,7 @@ if (!downloadsEnabled) {
   homepage=homepage.replace(button[0][0], '<span class="btn btn-green" aria-disabled="true">التنزيل غير متاح مؤقتًا</span><p class="dl-soon" role="status">'+downloadNotice+'</p>');
 }
 writeFileSync('dist/index.html',homepage.replaceAll(installer,origin+'/download').replace('</body>', '<script type="module" src="/chat.mjs"></script>\n</body>'));
-import {renderProfile} from './identity.mjs';
+import {renderProfile,socialFooter,socialStyle} from './identity.mjs';
 writeFileSync('dist/almuhtariz-pro.html',renderProfile(readFileSync('dist/index.html','utf8')));
 // Install the verified web container once on each public HTML page.
 const gtmId = 'GTM-WWV9SGKB';
@@ -51,7 +51,9 @@ for (const path of publicPaths) {
   const file = 'dist/' + (path === '/' ? 'index' : path.slice(1)) + '.html';
   const page = readFileSync(file, 'utf8');
   if (!/<head>/i.test(page) || /googletagmanager\.com\/(?:gtm|gtag)\.js/.test(page)) throw Error('Unexpected Google tag state: ' + path);
-  writeFileSync(file, page.replace('<head>', '<head>' + gtmSnippet));
+  if (!page.includes('</footer>')) throw Error('Missing footer: '+path);
+  writeFileSync(file, page.replace('<head>', '<head>' + gtmSnippet)
+    .replace('</head>',socialStyle+'</head>').replace('</footer>',socialFooter+'</footer>'));
 }
 copyFileSync('BingSiteAuth.xml','dist/BingSiteAuth');
 appendFileSync('dist/_headers','/BingSiteAuth\n  Content-Type: application/xml; charset=utf-8\n');

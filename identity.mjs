@@ -6,7 +6,22 @@ export const profile='/almuhtariz-pro';
 const channel='https://www.youtube.com/@almuhtariz';
 const blog='https://muhtarizpro.blogspot.com/';
 const intro='https://go.muhtariz.pro/';
-export const sources=[channel,blog,intro];
+const socials = [
+  {name:'تيك توك', url:'https://www.tiktok.com/@almuhtariz', icon:'<path fill="currentColor" d="M14 2h3a5 5 0 0 0 5 5v3.4a8.4 8.4 0 0 1-5-1.65V16a6.5 6.5 0 1 1-7.5-6.42v3.52A3.1 3.1 0 1 0 13.6 16V2Z"/>'},
+  {name:'إنستغرام', url:'https://www.instagram.com/almuahtarz.pro/', icon:'<g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></g><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/>'}
+];
+export const sources=[channel,blog,intro,...socials.map(item=>item.url)];
+
+export const socialFooter = `<nav class="pro-social" aria-label="حسابات المحترز Pro الرسمية">
+  <strong>تابع المحترز Pro</strong>
+  ${socials.map(({name,url,icon})=>`<a href="${url}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${name}</a>`).join('')}
+</nav>`;
+
+export const socialStyle = `<style>
+.pro-social{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.25rem 1.25rem;margin:1.5rem auto 0;padding:1rem;border-top:1px solid #365d50}
+.pro-social a{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;color:#f0c56b;font-weight:700;text-decoration:none}
+.pro-social a:hover,.pro-social a:focus-visible{text-decoration:underline;text-underline-offset:.3em}
+</style>`;
 
 export function renderProfile(home){
   const url=origin+profile;
