@@ -29,7 +29,7 @@ p.guide strong{display:block}
 p.guide button{display:flex;margin-top:7px;width:100%;color:#93e9d5}
 @media(max-height:440px){.library{padding-top:2px}select{min-height:32px;padding:2px}}
 </style>
-<button id="ask" aria-haspopup="dialog" aria-expanded="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H10l-7 4V6a3 3 0 0 1 2-3Z"/><path d="M7 9h11M7 13h7"/></svg>اسأل المحترز</button>
+<button id="ask" type="button"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H10l-7 4V6a3 3 0 0 1 2-3Z"/><path d="M7 9h11M7 13h7"/></svg>اسأل المحترز</button>
 <section hidden role="dialog" aria-label="وكيل المحترز">
 <header><strong>وكيل المحترز<small>مساعد آلي للدعم والتدريب</small></strong><button id="clear">مسح</button><button id="close" aria-label="إغلاق">×</button></header>
 <div class="library"><select aria-label="دليل الاستخدام"><option value="">دليل الاستخدام · اختر موضوعًا</option></select></div>
@@ -45,7 +45,6 @@ function show(from){
   opener=from;
   opener.setAttribute('aria-expanded','true');
   launcher.hidden=true;
-  launcher.setAttribute('aria-expanded','true');
   panel.hidden=false;
   // On touch screens let the customer see the conversation before opening the keyboard.
   (matchMedia('(pointer: coarse)').matches ? el('#close') : input).focus({preventScroll:true});
@@ -53,7 +52,6 @@ function show(from){
 function hide(){
   panel.hidden=true;
   launcher.hidden=false;
-  launcher.setAttribute('aria-expanded','false');
   opener?.setAttribute('aria-expanded','false');
   opener?.focus({preventScroll:true});
 }
@@ -65,8 +63,7 @@ function bindOpener(control){
     show(control);
   });
 }
-bindOpener(launcher);
-document.querySelectorAll('[data-open-sales-chat]').forEach(bindOpener);
+launcher.onclick=()=>location.assign('https://tawk.to/chat/6b2e81f3364958443893eab3/1kamqn8q0?layout=modern');
 el('#close').onclick=hide;
 root.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
 const inline=document.createElement('button');

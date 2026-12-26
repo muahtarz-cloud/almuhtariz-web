@@ -306,7 +306,7 @@ export function addGuides(html){
   appendContact('الشركة المنتجة',`<p class="contact-line">الخدمات والمبيعات: ${publicEmail('services')}</p>`);
   const priceCTA='<a class="btn btn-green btn-xl" href="#download">جرّب مجانًا لمدة 30 يومًا</a>';
   if(html.split(priceCTA).length!==2)throw Error('Missing pricing contact insertion point');
-  html=html.replace(priceCTA,priceCTA+`<a class="btn btn-ghost btn-xl" href="#support" data-open-sales-chat>استفسارات الخدمات والمبيعات</a>`);
+  html=html.replace(priceCTA,priceCTA+`<a class="btn btn-ghost btn-xl" href="https://tawk.to/chat/6b2e81f3364958443893eab3/1kamqn8q0?layout=modern" rel="noreferrer">استفسارات الخدمات والمبيعات</a>`);
   const website={'@context':'https://schema.org','@type':'WebSite',url:base+'/',
     name:'المحترز Pro',alternateName:aliases,inLanguage:'ar-SA',
     '@id':base+'/#website',publisher:{'@id':base+'/#publisher'},about:{'@id':base+'/#software'}};
