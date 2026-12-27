@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://muhtariz.pro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://muhtariz.pro/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://muhtariz.pro/accounting</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://muhtariz.pro/einvoice</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://muhtariz.pro/zatca</loc><lastmod>2026-12-25</lastmod></url>
@@ -14,5 +14,6 @@
   <url><loc>https://muhtariz.pro/shop-accounting</loc></url>
   <url><loc>https://muhtariz.pro/local-accounting</loc></url>
   <url><loc>https://muhtariz.pro/sales-purchases</loc></url>
-  <url><loc>https://muhtariz.pro/almuhtariz-pro</loc></url>
+  <url><loc>https://muhtariz.pro/almuhtariz-pro</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://muhtariz.pro/releases</loc><lastmod>2026-12-27</lastmod></url>
 </urlset>

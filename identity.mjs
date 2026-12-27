@@ -1,3 +1,4 @@
+import {currentRelease,releasePagePath} from './release-info.mjs';
 import {origin} from './site-config.mjs';
 import {solutions} from './solutions.mjs';
 
@@ -62,6 +63,7 @@ h1 bdi{display:block;text-align:right;font-size:.64em;color:#f0c56b;margin-top:.
 <div><a href="#official" class="eyebrow">الروابط الرسمية ↓</a>
 <h1>المحترز للمحاسبة <bdi lang="en" dir="ltr">Almuhtariz Pro</bdi></h1>
 <p>المحترز Pro برنامج محاسبة عربي للمنشآت السعودية يعمل على أجهزة ويندوز (Windows). يجمع الفواتير والمخزون والحسابات في برنامج واحد، ويحفظ بيانات المنشأة محليًا على جهازك.</p>
+<p>الإصدار الحالي: <bdi>${currentRelease.version}</bdi> · <a href="${releasePagePath}">سجل الإصدارات</a>.</p>
 <p>تطوّره وتنشره <a href="/#about">${publisher.name}</a>.</p>
 <div class="actions"><a class="cta" href="/windows-accounting">دليل التثبيت على ويندوز</a><a href="/pricing">الأسعار والتجربة</a></div></div>
 <figure><a href="/pricing.webp"><img src="/pricing.webp" alt="شاشة الترحيب في برنامج المحترز Pro للمحاسبة"></a><figcaption>اضغط لعرض شاشة البرنامج بالحجم الكامل</figcaption></figure>
