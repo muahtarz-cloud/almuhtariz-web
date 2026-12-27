@@ -1,3 +1,4 @@
+import {releasePagePath} from './release-info.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {pages as originalPages} from './topics.mjs';
 import {aliases,profile} from './identity.mjs';
@@ -263,7 +264,7 @@ export function addGuides(html){
     .replace(/<div class="hero-brand">(.*?)<\/div>\s*<h1>.*?<\/h1>/,
       '<h1><span class="hero-brand">$1</span> برنامج محاسبة <span class="g">وفوترة إلكترونية</span> للمنشآت السعودية</h1>');
   if(html.includes('name="keywords"')||!html.includes('<h1><span class="hero-brand">'))throw Error('Unexpected homepage markup');
-  const urls=[base+'/',...pages.map(p=>base+'/'+p.slug),base+profile];
+  const urls=[base+'/',...pages.map(p=>base+'/'+p.slug),base+profile,base+releasePagePath];
   const sitemap=readFileSync('sitemap.xml','utf8');
   const listed=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
   if(bySlug.size!==pages.length || listed.length!==urls.length || !urls.every(url=>listed.includes(url)))throw Error('Sitemap mismatch');
